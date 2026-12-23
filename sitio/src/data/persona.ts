@@ -11,6 +11,8 @@ export const persona = {
     { nombre: 'Instagram', texto: '@j.el05', href: 'https://www.instagram.com/j.el05/' },
     { nombre: 'UNO A UNO', texto: '@unoauno.design', href: 'https://www.instagram.com/unoauno.design/' },
   ],
+  /** Foto vertical (4:5) en public/, por ejemplo '/juan-esteban.webp'. Mientras no exista, queda el espacio. */
+  foto: null as string | null,
   /** Ruta del PDF cuando exista una versión publicable, por ejemplo '/cv.pdf'. */
   cv: null as string | null,
 };

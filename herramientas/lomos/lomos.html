@@ -10,4 +10,6 @@
 <script>
   const t = [['08', 'Museo de Historia y Cultura'], ['01', 'Mirador del Salado de Consotá'], ['06', 'Tejido de ciudad, San Mateo'], ['04', 'Vivienda colectiva'], ['02', 'Parador restaurante'], ['05', 'La Pradera y Santa Mónica'], ['07', 'Ejercicio colectivo'], ['03', 'UVA deportiva y recreativa'], ['01', 'Vivienda en un nivel'], ['02', 'Vivienda medianera'], ['03', 'Casa en Bogotá'], ['04', 'Edificio residencial']];
   document.write(t.map(([n, x]) => `<div><b>${+n}</b><span>${x}</span></div>`).join(''));
+  // Los títulos largos se ajustan para no tocar el borde de abajo
+  document.fonts.ready.then(() => document.querySelectorAll('span').forEach((s) => { const w = s.offsetWidth; if (w > 1500) s.style.fontSize = `${(122 * 1500) / w}px`; }));
 </script>

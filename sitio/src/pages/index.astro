@@ -136,8 +136,8 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
   html.sala-lista .portada { opacity: 0; visibility: hidden; transform: translateY(-1.5rem); }
 
   /* Bordes: al acercar el mouse, la palabra entra con la luz de ese lado */
-  .borde { position: fixed; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 1.4rem; font: 700 clamp(2.6rem, 5vw, 4.9rem)/1 var(--titular); letter-spacing: -.02em; color: #fff; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .45s, visibility .45s; }
-  .borde > * { transition: transform .8s var(--sale); }
+  .borde { position: fixed; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 1.4rem; font: 700 clamp(2.6rem, 5vw, 4.9rem)/1 var(--titular); letter-spacing: -.02em; color: #fff; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, visibility .18s; }
+  .borde > * { transition: transform .18s ease; }
   .borde .trazo { width: .62em; height: .62em; translate: 0 -.08em; stroke-width: 2.4; }
   .borde.arriba { inset: 0 20% auto; height: 27vh; flex-direction: column; gap: .5rem; justify-content: flex-end; padding-bottom: 1.2rem; background: radial-gradient(60% 100% at 50% 0, rgb(163 74 41 / .92), rgb(110 44 22 / .5) 48%, transparent); }
   .borde.derecha { inset: 16vh 0 20vh auto; width: 32vw; justify-content: flex-end; padding-right: var(--lado); background: radial-gradient(100% 62% at 100% 50%, rgb(163 74 41 / .92), rgb(110 44 22 / .5) 48%, transparent); }
@@ -147,8 +147,9 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
   .borde.derecha > * { transform: translateX(38px); }
   .borde.izquierda > * { transform: translateX(-38px); }
   .borde.abajo > * { transform: translateY(26px); }
-  html.sala-lista:is([data-borde='arriba'], [data-guia]) .borde.arriba, html.sala-lista:is([data-borde='derecha'], [data-guia]) .borde.derecha, html.sala-lista[data-borde='izquierda'] .borde.izquierda, html.sala-lista[data-borde='abajo'] .borde.abajo, html.sala-lista .borde:focus-visible { opacity: 1; visibility: visible; pointer-events: auto; }
-  html:is([data-borde='arriba'], [data-guia]) .borde.arriba > *, html:is([data-borde='derecha'], [data-guia]) .borde.derecha > *, html[data-borde='izquierda'] .borde.izquierda > *, html[data-borde='abajo'] .borde.abajo > *, .borde:focus-visible > * { transform: none; }
+  html.sala-lista:is([data-borde='arriba'], [data-guia]) .borde.arriba, html.sala-lista:is([data-borde='derecha'], [data-guia]) .borde.derecha, html.sala-lista[data-borde='izquierda'] .borde.izquierda, html.sala-lista[data-borde='abajo'] .borde.abajo, html.sala-lista .borde:focus-visible { opacity: 1; visibility: visible; pointer-events: auto; transition-duration: .32s; }
+  html:is([data-borde='arriba'], [data-guia]) .borde.arriba > *, html:is([data-borde='derecha'], [data-guia]) .borde.derecha > *, html[data-borde='izquierda'] .borde.izquierda > *, html[data-borde='abajo'] .borde.abajo > *, .borde:focus-visible > * { transform: none; transition: transform .5s cubic-bezier(.23, 1, .32, 1); }
+  .borde:active > * { transform: scale(.97) !important; transition-duration: .12s !important; }
   .borde:focus-visible { outline-offset: -8px; }
 
   /* Rótulo grande: el cuaderno que está en la mesa o el que se señala en la repisa */
@@ -160,7 +161,7 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
   .rotulo p { margin-top: .5rem; max-width: 62ch; font-size: clamp(1.02rem, 1.35vw, 1.28rem); font-weight: 600; line-height: 1.35; color: var(--humo); }
   .rotulo .boton { pointer-events: auto; flex: none; margin-bottom: .4rem; }
   html[data-estacion='libreria'] .rotulo .boton { display: none; }
-  @media (prefers-reduced-motion: no-preference) { .rotulo.cambia h1, .rotulo.cambia p { animation: entra .6s var(--sale); } @keyframes entra { from { transform: translateY(.5em); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(-20% 0 -20% 0); } } }
+  @media (prefers-reduced-motion: no-preference) { .rotulo.cambia h1, .rotulo.cambia p { animation: entra .5s var(--sale); } /* en la repisa el título cambia seguido: sin animación */ html[data-estacion='libreria'] .rotulo.cambia :is(h1, p) { animation: none; } @keyframes entra { from { transform: translateY(.5em); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(-20% 0 -20% 0); } } }
 
   .pie { position: fixed; left: var(--lado); right: var(--lado); bottom: 1.15rem; display: flex; justify-content: space-between; transition: opacity .4s, visibility .4s; }
   .pie .enlace { font-size: .98rem; }

@@ -6,7 +6,6 @@ import {
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
-import { persona } from '../../data/persona';
 import { alAnimar, animar, frena, paso as pasoAnimaciones, quieto, suave } from './animar';
 import { Camara, LUGAR, type Estacion } from './camara';
 import { Libro } from './libro3d';
@@ -82,7 +81,7 @@ const mapa = async (n: string, t = tamano): Promise<Texture> => {
   x.anisotropy = Math.min(8, render.capabilities.getMaxAnisotropy());
   return x;
 };
-const GRUPOS: Record<string, number | undefined> = { sala: undefined, libros: undefined, objetos: undefined, gundam: liviano ? 1024 : 2048, exterior: 1024, hojas: 1024 };
+const GRUPOS: Record<string, number | undefined> = { sala: undefined, libros: undefined, objetos: undefined, notas: liviano ? 2048 : 3072, gundam: liviano ? 1024 : 2048, exterior: 1024, hojas: 1024 };
 
 const mallas: Mesh[] = []; // cuadernos cerrados, en el orden de los datos
 const casa: Vector3[] = [];
@@ -161,8 +160,8 @@ async function cargar() {
   repisa.position.set(1.7, 1.62, 1.8);
   escena.add(lampara, lampara.target, repisa);
 
-  notas = await crearNotas(persona);
-  escena.add(notas, crearRotulos());
+  notas = crearNotas();
+  escena.add(notas, await crearRotulos());
 
   const c = document.createElement('canvas');
   c.width = c.height = 128;

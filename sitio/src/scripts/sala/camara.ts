@@ -35,7 +35,7 @@ export function toma(e: Estacion, aspecto: number, lado: -1 | 0 | 1): Toma {
       return { pos: v(vertical ? 0.45 : 0.98, 1.42, 1.85), mira: v(vertical ? 0.45 : 0.98, vertical ? 1.3 : 1.4, 0), fov: vertical ? 40 : campo(1, 0.56, 1, aspecto), giro: 4, alza: 2.5, libre: 14 };
     case 'contacto':
       if (vertical) return toma('pizarron', aspecto, lado);
-      return { pos: v(0.57, 1.19, 1.02), mira: v(0.57, 1.183, 0), fov: campo(0.84, 0.465, 1, aspecto), giro: 3, alza: 2, libre: 10 };
+      return { pos: v(0.56, 1.21, 1.02), mira: v(0.56, 1.198, 0), fov: campo(0.94, 0.53, 1, aspecto), giro: 3, alza: 2, libre: 10 };
   }
 }
 

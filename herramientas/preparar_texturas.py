@@ -15,10 +15,10 @@ def webp(im, nombre, q):
     print(nombre, im.size, os.path.getsize(ruta) // 1024, "KB")
 
 
-for g, tamanos in {"sala": (4096, 2048), "libros": (4096, 2048), "objetos": (4096, 2048), "gundam": (2048, 1024), "exterior": (1024,), "hojas": (1024,)}.items():
+for g, tamanos in {"sala": (4096, 2048), "libros": (4096, 2048), "objetos": (4096, 2048), "notas": (3072, 2048), "gundam": (2048, 1024), "exterior": (1024,), "hojas": (1024,)}.items():
     im = Image.open(os.path.join(HORNO, g + ".png")).convert("RGB")
     for t in tamanos:
-        webp(im if im.width == t else im.resize((t, t), Image.LANCZOS), f"{g}-{t}.webp", 84)
+        webp(im if im.width == t else im.resize((t, t), Image.LANCZOS), f"{g}-{t}.webp", 74 if g == "notas" else 84)
 webp(Image.open(os.path.join(HORNO, "hojas_alfa.png")).convert("RGB").resize((1024, 1024), Image.LANCZOS), "hojas-alfa.webp", 80)
 webp(Image.open(os.path.join(HORNO, "afiche.png")).convert("RGB"), "afiche.webp", 80)
 shutil.copy(os.path.join(HORNO, "sala.glb"), SAL)

@@ -1,14 +1,14 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Trazo from '../components/Trazo.astro';
 import { cuadernitos, type Figura } from '../data/cuadernitos';
 import { persona } from '../data/persona';
 import portada from '../assets/museo/render-exterior.webp';
+import plano from '../assets/eje-san-mateo/planta.webp';
 
 const grupos = [
-  { id: 'universidad', nombre: 'Universidad', texto: 'Ocho proyectos de taller, del primer semestre al séptimo.' },
-  { id: 'unoauno', nombre: 'UNO A UNO', texto: 'Cuatro proyectos por fuera de la universidad: diseño, planos y renders.' },
+  { id: 'universidad', nombre: 'Universidad', texto: 'Ocho proyectos de taller, del primer semestre al séptimo.', abre: 'museo' },
+  { id: 'unoauno', nombre: 'UNO A UNO', texto: 'Cuatro proyectos por fuera de la universidad: diseño, planos y renders.', abre: 'vivienda-medianera' },
 ] as const;
 const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas.find((p) => p.tipo === 'imagen')!.figura;
 ---
@@ -19,43 +19,64 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
   </header>
   <main>
     <section class="hola">
-      <Image src={portada} alt="Render del Museo de Historia y Cultura al atardecer, con su estructura roja en voladizo." widths={[900, 1500, 2400]} sizes="100vw" quality={82} loading="eager" fetchpriority="high" />
-      <div>
+      <div class="cuadro"><Image src={portada} alt="Render del Museo de Historia y Cultura al atardecer, con su estructura roja en voladizo." widths={[900, 1500, 2400]} sizes="100vw" quality={82} loading="eager" fetchpriority="high" /></div>
+      <div class="texto">
         <h1>{persona.nombre}</h1>
         <p>{persona.presentacion}</p>
         <a class="boton claro" href="#cuadernitos">Ver los proyectos</a>
       </div>
     </section>
 
+    <section class="postura">
+      <p>Más que un edificio, un proyecto es un diálogo entre la ley urbana y la forma física.</p>
+      <figure><Image src={plano} alt="Planta del Eje San Mateo, una pieza urbana que cose la Avenida 30 de Agosto." widths={[900, 1700, 3000]} sizes="100vw" quality={80} loading="lazy" /></figure>
+    </section>
+
     <div id="cuadernitos">
-      {grupos.map((g) => (
-        <section class="estante" aria-labelledby={g.id}>
-          <div class="cab"><h2 id={g.id}>{g.nombre}</h2><p>{g.texto}</p></div>
-          <ul class={g.id}>
-            {cuadernitos.filter((c) => c.categoria === g.id).sort((a, b) => a.numero.localeCompare(b.numero)).map((c) => {
-              const f = imagen(c);
-              return (
-                <li class:list={{ fija: ['restaurante', 'vivienda-medianera'].includes(c.slug) }}>
-                  <a href={`/cuadernitos/${c.slug}/`}>
-                    <Image src={f.src} alt="" widths={[600, 1000, 1600]} sizes="(min-width: 900px) 60vw, 100vw" quality={78} loading="lazy" />
-                    <span class="lomo" aria-hidden="true"><b>{Number(c.numero)}</b><span>{c.corto}</span></span>
-                    <span class="abierto"><strong>{c.titulo}</strong><span>{c.detalle}. {c.contenido!.resumen}</span><em>Abrir el cuaderno <Trazo hacia="der" /></em></span>
+      {grupos.map((g) => {
+        const suyos = cuadernitos.filter((c) => c.categoria === g.id).sort((a, b) => a.numero.localeCompare(b.numero));
+        return (
+          <section class="estante" aria-labelledby={g.id} style={`--n: ${suyos.length}`}>
+            <div class="fondos" aria-hidden="true">
+              {suyos.map((c) => <Image class:list={{ activo: c.slug === g.abre }} src={imagen(c).src} alt="" widths={[900, 1600]} sizes="100vw" quality={74} loading="lazy" />)}
+            </div>
+            <div class="cab"><h2 id={g.id}>{g.nombre}</h2><p>{g.texto}</p></div>
+            <div class="fichas" aria-hidden="true">
+              {suyos.map((c) => <div class:list={{ activo: c.slug === g.abre }}><strong>{c.titulo}</strong><span>{c.detalle}. {c.contenido!.resumen}</span></div>)}
+            </div>
+            <ul class="libros">
+              {suyos.map((c) => (
+                <li class:list={{ activo: c.slug === g.abre }}>
+                  <a href={`/cuadernitos/${c.slug}/`} aria-label={`${c.titulo}. ${c.detalle}`}>
+                    <span class="libro">
+                      <img class="lomo" src={`/estante/${c.slug}-lomo.webp`} alt="" width="162" height="1440" loading="lazy" draggable="false" />
+                      <span class="corte"></span>
+                      <img class="tapa" src={`/estante/${c.slug}-tapa.webp`} alt="" width="800" height="960" loading="lazy" draggable="false" />
+                    </span>
+                    <span class="movil" aria-hidden="true"><strong>{c.titulo}</strong><span>{c.contenido!.resumen}</span></span>
                   </a>
                 </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+              ))}
+            </ul>
+            <div class="tabla" aria-hidden="true"></div>
+          </section>
+        );
+      })}
     </div>
 
     <section id="contacto" class="contacto">
       <h2>Hablemos</h2>
       <ul class="vias">{persona.vias.map((v) => <li><span>{v.nombre}</span><a href={v.href}>{v.texto}</a></li>)}</ul>
-      <div class="hace"><h3>Lo que hago</h3><p>{persona.hace.join(', ')}.</p><p>{persona.ciudad}.</p></div>
+      <div class="perfil">
+        <div class="foto">{persona.foto ? <img src={persona.foto} alt={`Retrato de ${persona.nombre}`} loading="lazy" /> : <span aria-hidden="true">JE</span>}</div>
+        <h3>Lo que hago</h3>
+        <p>{persona.hace.join(', ')}.</p>
+        <p>{persona.ciudad}.</p>
+      </div>
       <p class="credito">Diseño y desarrollo web: Nicolás Carreño Tascón</p>
     </section>
   </main>
+  <script>import '../scripts/estante.ts';</script>
 </Base>
 <style is:global>
   .plana { --lado: clamp(1.2rem, 3.4vw, 3.6rem); font-family: var(--titular); font-weight: 500; }
@@ -63,66 +84,118 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
   .plana header nav { display: flex; gap: clamp(1.1rem, 2.6vw, 2.6rem); }
   .marca { font: 700 clamp(1.3rem, 2vw, 1.75rem)/1 var(--titular); letter-spacing: -.01em; text-decoration: none; }
 
-  .hola { position: relative; min-height: 100svh; display: flex; align-items: flex-end; padding: 8rem var(--lado) clamp(2rem, 6vh, 4rem); isolation: isolate; }
-  .hola > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 42%; }
-  .hola::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgb(18 13 10 / .72), transparent 24%), linear-gradient(transparent 30%, rgb(18 13 10 / .72) 68%, var(--noche)); }
-  .hola div { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 1.4rem 3rem; align-items: end; }
-  .hola h1 { grid-column: 1 / -1; font-size: clamp(3.4rem, 10.6vw, 11rem); font-weight: 700; line-height: .86; letter-spacing: -.035em; }
+  /* Portada: al bajar, la foto se acerca y su marco se cierra */
+  .hola { position: relative; overflow-x: clip; min-height: 100svh; display: flex; align-items: flex-end; padding: 8rem var(--lado) clamp(2rem, 6vh, 4rem); isolation: isolate; }
+  .cuadro { position: absolute; z-index: -1; inset: 0; overflow: hidden; }
+  .cuadro img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 42%; }
+  .cuadro::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(18 13 10 / .72), transparent 24%), linear-gradient(transparent 30%, rgb(18 13 10 / .74) 68%, var(--noche)); }
+  .texto { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 1.4rem 3rem; align-items: end; }
+  .hola h1 { grid-column: 1 / -1; font-size: clamp(3.4rem, 10.6vw, 11rem); font-weight: 700; line-height: .86; letter-spacing: -.035em; padding-bottom: .06em; }
   .hola p { max-width: 46ch; font-size: clamp(1.1rem, 1.6vw, 1.5rem); font-weight: 600; line-height: 1.35; text-wrap: pretty; }
 
-  .estante { padding: clamp(4rem, 11vh, 7.5rem) 0 0; scroll-margin-top: 0; }
-  .cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .6rem 3rem; padding: 0 var(--lado); margin-bottom: 2rem; }
-  .cab h2 { font-size: clamp(2.8rem, 6.4vw, 6rem); font-weight: 700; line-height: .95; letter-spacing: -.03em; }
+  /* Postura: la planta se dibuja a medida que se baja */
+  .postura { padding: clamp(5rem, 16vh, 10rem) 0 clamp(1rem, 4vh, 3rem); overflow: clip; }
+  .postura p { padding: 0 var(--lado); max-width: 27ch; font-size: clamp(2.3rem, 5.9vw, 6rem); font-weight: 700; line-height: 1; letter-spacing: -.028em; text-wrap: balance; }
+  .postura figure { margin-top: clamp(1.5rem, 5vh, 3.5rem); }
+  .postura img { width: 100%; filter: invert(1) grayscale(1) contrast(1.15); mix-blend-mode: screen; opacity: .86; }
+
+  /* Estante */
+  .estante { --alto: clamp(330px, min(58vh, 37vw), 600px); --grueso: calc(var(--alto) * .1125); --tapa: calc(var(--alto) * .8333); --abre: calc(var(--tapa) * .86); --mueve: 460ms cubic-bezier(.23, 1, .32, 1);
+    position: relative; min-height: max(100svh, 640px); display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) auto; column-gap: 2rem; overflow: clip; isolation: isolate; }
+  .fondos { position: absolute; z-index: -1; inset: 0 0 5.6vh; overflow: hidden; }
+  .fondos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.05); transition: opacity 520ms ease, transform 1200ms cubic-bezier(.23, 1, .32, 1); }
+  .fondos img.activo { opacity: 1; transform: none; }
+  .fondos::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--noche), rgb(18 13 10 / .2) 26%, transparent 46%), linear-gradient(90deg, rgb(18 13 10 / .9), rgb(18 13 10 / .42) 46%, rgb(18 13 10 / .5)), linear-gradient(transparent 45%, rgb(18 13 10 / .82)); }
+  .cab { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .6rem 3rem; padding: clamp(2.6rem, 9vh, 5.5rem) var(--lado) 1rem; }
+  .cab h2 { font-size: clamp(2.8rem, 6vw, 5.6rem); font-weight: 700; line-height: .95; letter-spacing: -.03em; }
   .cab p { max-width: 34ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); font-weight: 600; line-height: 1.35; color: var(--humo); }
+  .fichas { grid-row: 2; align-self: end; display: grid; padding: 0 0 clamp(2rem, 7vh, 4.5rem) var(--lado); }
+  .fichas > div { grid-area: 1 / 1; align-self: end; max-width: 30rem; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity 160ms ease, transform 160ms ease, visibility 160ms; }
+  .fichas > .activo { opacity: 1; visibility: visible; transform: none; transition: opacity 320ms ease 60ms, transform 460ms cubic-bezier(.23, 1, .32, 1) 60ms, visibility 0s; }
+  .fichas strong { display: block; font-size: clamp(2rem, 3.7vw, 3.7rem); font-weight: 700; line-height: .98; letter-spacing: -.024em; text-wrap: balance; }
+  .fichas span { display: block; margin-top: .9rem; font-size: clamp(1.05rem, 1.3vw, 1.25rem); font-weight: 600; line-height: 1.4; text-wrap: pretty; }
 
-  .estante a { position: relative; display: block; height: 100%; overflow: hidden; text-decoration: none; color: #fff; background: var(--carbon); }
-  .estante a > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .abierto { position: absolute; inset: auto 0 0; padding: 9rem clamp(1.2rem, 2.4vw, 2.4rem) clamp(1.3rem, 2.4vw, 2.2rem); background: linear-gradient(transparent, rgb(18 13 10 / .88) 62%); display: grid; gap: .6rem; }
-  .abierto strong { font-size: clamp(1.9rem, 3.5vw, 3.5rem); font-weight: 700; line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
-  .abierto > span { max-width: 44ch; font-size: clamp(1.02rem, 1.25vw, 1.2rem); font-weight: 600; line-height: 1.35; }
-  .abierto em { display: inline-flex; align-items: center; gap: .7rem; margin-top: .5rem; font-style: normal; font-size: 1.1rem; font-weight: 700; color: var(--brasa); }
-  .lomo { display: none; }
+  .libros { grid-area: 2 / 2; align-self: end; display: flex; margin-right: calc(var(--abre) + var(--lado)); perspective: 1900px; perspective-origin: 30% 24%; }
+  .libros li { position: relative; width: var(--grueso); height: var(--alto); transition: transform var(--mueve); transform-style: preserve-3d; }
+  .libros li.activo ~ li { transform: translateX(var(--abre)); }
+  .libros li.activo { z-index: 1; }
+  .libros a { position: absolute; inset: 0; transform-style: preserve-3d; text-decoration: none; }
+  /* Zona sensible plana: cubre el lomo y, abierto, también la tapa */
+  .libros a::before { content: ''; position: absolute; z-index: 2; inset: -4% 0 0; }
+  .libros li.activo a::before { right: calc(var(--abre) * -1); }
+  .libro { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50%; transition: transform var(--mueve); pointer-events: none; }
+  .libro > * { position: absolute; top: 0; height: 100%; backface-visibility: hidden; }
+  .lomo { left: 0; width: 100%; max-width: none; border-radius: 1px; }
+  .tapa { left: 100%; width: var(--tapa); max-width: none; transform-origin: 0 50%; transform: rotateY(90deg); border-radius: 0 2px 2px 0; filter: brightness(.55); transition: filter var(--mueve); }
+  .corte { left: 4%; width: 92%; height: var(--tapa) !important; transform-origin: 50% 0; transform: rotateX(-90deg) translateY(calc(var(--tapa) * -1)) translateZ(-3px); transform: translateY(3px) rotateX(90deg) translateY(calc(var(--tapa) * -1)); transform-origin: 50% 0; background: repeating-linear-gradient(90deg, #e9dfcf 0 2px, #b9aa95 2px 3px); }
+  .libros li.activo .libro { transform: translateX(calc(var(--grueso) * -.1)) translateZ(46px) rotateY(-59deg); }
+  .libros li.activo .tapa { filter: none; }
+  .libros a:active .libro { transform: translateZ(8px); }
+  .libros li.activo a:active .libro { transform: translateX(calc(var(--grueso) * -.1)) translateZ(30px) rotateY(-59deg); }
+  .libros a:focus-visible { outline-offset: 8px; }
+  .movil { display: none; }
+  /* Repisa de madera con la misma línea de luz que la sala */
+  .tabla { grid-column: 1 / -1; grid-row: 3; height: 5.6vh; background: linear-gradient(rgb(255 226 190 / .2), transparent 3px, rgb(0 0 0 / .15) 60%, rgb(0 0 0 / .65)), url(/estante/madera.webp) 0 0 / 1500px 100%; box-shadow: 0 -1px 0 #0a0605; }
+  .estante + .estante .cab { padding-top: clamp(3.4rem, 11vh, 6.5rem); }
+  .estante + .estante .fondos::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 3px; background: #fff3e2; box-shadow: 0 0 26px 9px rgb(255 196 132 / .75), 0 14px 90px 34px rgb(255 178 108 / .38); }
 
-  @media (min-width: 900px) {
-    .estante ul { display: flex; gap: 3px; height: min(82vh, 860px); }
-    .estante li { flex: 1 1 0; min-width: 0; transition: flex-grow .85s var(--sale); }
-    .estante a { outline-offset: -8px; }
-    /* La imagen no se deforma: siempre mide lo mismo y el lomo la destapa */
-    .estante a > img { left: 50%; right: auto; width: 62vw; max-width: none; translate: -50% 0; }
-    .estante .unoauno a > img { width: 80vw; }
-    .estante a::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(18 13 10 / .9) 75%); opacity: 0; transition: opacity .5s; }
-    .estante a:is(:hover, :focus-visible)::after, .estante ul:not(:has(a:is(:hover, :focus-visible))) li.fija a::after { opacity: 1; }
-    .abierto { z-index: 1; background: none; }
-    .lomo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 1.8rem; padding: 1.8rem 0; background: linear-gradient(90deg, #7d351b, var(--arcilla) 20%, var(--arcilla) 80%, #81381d); transition: opacity .5s; }
-    .unoauno .lomo { background: linear-gradient(90deg, #17100c, #33271f 20%, #33271f 80%, #1a120e); }
-    .lomo b { font-size: 2.6rem; line-height: 1; }
-    .lomo span { writing-mode: vertical-rl; font-size: clamp(1.9rem, 2.7vw, 2.9rem); font-weight: 700; line-height: 1; letter-spacing: -.015em; white-space: nowrap; }
-    .abierto { width: 58vw; max-width: 900px; opacity: 0; visibility: hidden; transform: translateY(1.2rem); transition: opacity .3s, transform .8s var(--sale); }
-    /* Abierto: el señalado, o el marcado como fijo si no hay ninguno */
-    .estante li:has(a:is(:hover, :focus-visible)), .estante ul:not(:has(a:is(:hover, :focus-visible))) li.fija { flex-grow: 7.5; }
-    .unoauno li:has(a:is(:hover, :focus-visible)), ul.unoauno:not(:has(a:is(:hover, :focus-visible))) li.fija { flex-grow: 9; }
-    .estante a:is(:hover, :focus-visible) .lomo, .estante ul:not(:has(a:is(:hover, :focus-visible))) li.fija .lomo { opacity: 0; }
-    .estante a:is(:hover, :focus-visible) .abierto, .estante ul:not(:has(a:is(:hover, :focus-visible))) li.fija .abierto { opacity: 1; visibility: visible; transform: none; transition-delay: .18s, .12s; }
-  }
   @media (max-width: 899px) {
-    .hola div { grid-template-columns: 1fr; }
+    .texto { grid-template-columns: 1fr; }
     .hola .boton { justify-self: start; }
-    .estante ul { display: grid; gap: 3px; }
-    .estante li { height: 86vw; max-height: 74svh; }
+    /* Celular: los cuadernos de frente, para pasarlos con el dedo */
+    .estante { display: block; min-height: 0; padding-bottom: 2.6rem; }
+    .fondos, .fichas, .tabla { display: none; }
+    .libros { display: flex; gap: 1.3rem; margin: 0; padding: .6rem var(--lado) 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--lado); perspective: none; scrollbar-width: none; }
+    .libros li, .libros li.activo ~ li { flex: 0 0 min(74vw, 340px); width: auto; height: auto; transform: none; scroll-snap-align: start; }
+    .libros a { position: static; display: block; }
+    .libros a::before, .lomo, .corte { display: none; }
+    .libro, .libros li.activo .libro, .libros a:active .libro { position: relative; display: block; aspect-ratio: 5 / 6; transform: none; box-shadow: 0 18px 30px rgb(0 0 0 / .55), 6px 0 0 -2px #d9cbb6; border-radius: 1px 3px 3px 1px; }
+    .tapa { left: 0; width: 100%; transform: none; filter: none; }
+    .movil { display: block; margin-top: 1.3rem; }
+    .movil strong { display: block; font-size: 1.65rem; font-weight: 700; line-height: 1.05; letter-spacing: -.015em; text-wrap: balance; }
+    .movil span { display: block; margin-top: .45rem; font-size: 1.05rem; font-weight: 600; line-height: 1.38; color: var(--humo); }
   }
   @media (max-width: 520px) { .plana header nav a[href='#cuadernitos'] { display: none; } }
 
   .contacto { display: grid; grid-template-columns: 7fr 4fr; gap: clamp(2rem, 5vw, 5rem); margin-top: clamp(4rem, 11vh, 7.5rem); padding: clamp(3.5rem, 10vh, 7rem) var(--lado) 1.6rem; background: var(--arcilla); }
-  .contacto h2 { grid-column: 1 / -1; font-size: clamp(3.6rem, 12vw, 11rem); font-weight: 700; line-height: .84; letter-spacing: -.035em; }
+  .contacto h2 { font-size: clamp(3.6rem, 11vw, 10.4rem); font-weight: 700; line-height: .84; letter-spacing: -.035em; }
+  .contacto .vias { align-self: end; }
   .contacto .vias li { padding: 1.1rem 0 .8rem; border-top: 2px solid rgb(255 255 255 / .35); display: grid; grid-template-columns: 8.5rem 1fr; align-items: baseline; gap: 1rem; }
   .contacto .vias span { font-size: 1.1rem; font-weight: 700; color: #FFE3D6; }
   .contacto .vias a { font-size: clamp(1.45rem, 3vw, 2.7rem); font-weight: 700; line-height: 1.1; letter-spacing: -.015em; text-decoration: none; overflow-wrap: anywhere; transition: color .3s; }
   .contacto .vias a:hover { color: var(--noche); }
   .contacto :focus-visible { outline-color: #fff; }
-  .hace { align-self: end; }
-  .hace h3 { font-size: 1.7rem; font-weight: 700; margin-bottom: .6rem; }
-  .hace p { font-size: 1.15rem; font-weight: 600; line-height: 1.45; }
-  .hace p + p { margin-top: .8rem; }
+  .perfil { grid-area: 1 / 2 / 3; align-self: end; }
+  .foto { width: min(100%, 24rem); aspect-ratio: 4 / 5; margin-bottom: 1.8rem; overflow: hidden; background: linear-gradient(160deg, #8b3c20, #6b2b15); display: grid; place-items: center; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .foto span { font-size: clamp(6rem, 13vw, 11rem); font-weight: 700; line-height: 1; letter-spacing: -.04em; color: rgb(255 255 255 / .16); }
+  .perfil h3 { font-size: 1.9rem; font-weight: 700; margin-bottom: .6rem; }
+  .perfil p { font-size: 1.15rem; font-weight: 600; line-height: 1.45; }
+  .perfil p + p { margin-top: .8rem; }
   .credito { grid-column: 1 / -1; margin-top: clamp(1rem, 5vh, 3rem); font-weight: 600; }
-  @media (max-width: 899px) { .contacto { grid-template-columns: 1fr; } .contacto .vias li { grid-template-columns: 1fr; gap: .1rem; } }
+  @media (max-width: 899px) { .contacto { grid-template-columns: 1fr; } .perfil { grid-area: auto; } .contacto .vias li { grid-template-columns: 1fr; gap: .1rem; } }
+
+  /* Movimiento. Los estados finales son los de arriba: sin soporte o con "reducir movimiento" todo queda visible */
+  @media (prefers-reduced-motion: no-preference) {
+    .hola h1, .texto p, .texto .boton { animation: sube 1s cubic-bezier(.23, 1, .32, 1) both; }
+    .texto p { animation-delay: 110ms; animation-duration: .8s; }
+    .texto .boton { animation-delay: 170ms; animation-duration: .7s; }
+    .cuadro img { animation: llega 2.2s cubic-bezier(.23, 1, .32, 1) both; }
+    @keyframes sube { from { opacity: 0; transform: translateY(38px); } }
+    @keyframes llega { from { scale: 1.09; } }
+    /* Los libros llegan a la repisa la primera vez que se ve, cada uno con su peso */
+    .js .estante:not(.puesto) .libros li { transform: translate(calc(60px + var(--i, 0) * 16px), 0) rotate(5deg); opacity: 0; }
+    .js .estante.llegando .libros li { transition: transform 900ms cubic-bezier(.23, 1, .32, 1), opacity 260ms ease; transition-delay: calc(var(--i, 0) * 62ms - var(--i, 0) * var(--i, 0) * 2.4ms); transform-origin: 0 100%; }
+    @supports (animation-timeline: view()) {
+      .cuadro { animation: marco linear both; animation-timeline: scroll(); animation-range: 0 100svh; }
+      @keyframes marco { to { clip-path: inset(9% 7% 0 7%); transform: scale(1.06); } }
+      .postura img { animation: dibuja linear both; animation-timeline: view(); animation-range: entry 25% cover 62%; }
+      @keyframes dibuja { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+      .contacto h2 { animation: entra-lado linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+      @keyframes entra-lado { from { transform: translateX(-9vw); } }
+      .foto { animation: destapa linear both; animation-timeline: view(); animation-range: entry 10% cover 42%; }
+      @keyframes destapa { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { .estante { --mueve: 1ms linear; } }
 </style>

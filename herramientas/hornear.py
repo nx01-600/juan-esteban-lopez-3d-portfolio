@@ -3,7 +3,7 @@ cámara ve, hornea luz y color en atlas y exporta sala.glb. No modifica el .blen
 
 Uso: blender -b --factory-startup --disable-autoexec sala.blend -P hornear.py -- <salida> <escala> <muestras>
   escala: 1 = definitivo (atlas de 4096), 0.25 = prueba rápida."""
-import bpy, bmesh, sys, os, math, time
+import bpy, bmesh, json, random, sys, os, math, time
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 
@@ -128,7 +128,7 @@ for o in [o for o in S.objects if o.name.startswith("libro_")]:
 D.remove(D["rotulos"])  # los rótulos los dibuja la web con su propia letra
 log("libros de relleno quitados", quitados)
 
-im = bpy.data.images.load(os.path.join(AQUI, "lomos", "lomos.png"))
+im = bpy.data.images.load(os.path.join(AQUI, "acabados", "lomos_tela.jpg"))
 m = bpy.data.materials["lomos_cuadernos"]
 next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").image = im
 for i, o in enumerate(UNIVERSIDAD + UNOAUNO):
@@ -142,6 +142,91 @@ for i, o in enumerate(UNIVERSIDAD + UNOAUNO):
         for l in p.loop_indices:
             v = w @ me.vertices[me.loops[l].vertex_index].co
             me.uv_layers[0].data[l].uv = ((i + (y1 - v.y) / (y1 - y0)) / 12, (v.z - z0) / (z1 - z0))
+
+for i in range(12):  # tapas de tela
+    m = bpy.data.materials[f"tapa_{i:02d}"]
+    next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").image = bpy.data.images.load(os.path.join(AQUI, "acabados", f"tapa_{i:02d}.jpg"))
+
+# ---------- 1c. Papeles del pizarrón: hojas con cuerpo, clavadas con chinches
+NOTAS = json.load(open(os.path.join(AQUI, "notas", "notas.json"), encoding="utf8"))
+fibra = bpy.data.images.load(os.path.join(AQUI, "acabados", "papel.png"))
+fibra.colorspace_settings.name = "Non-Color"
+random.seed(11)
+
+
+def hoja_de_papel(nombre, n):
+    NX, NY = 44, 36
+    fase, lado = random.uniform(0, 6), random.choice((-1, 1))
+    a = math.radians(n["giro"])
+    vs, uv, fs = [], [], []
+    for j in range(NY + 1):
+        for i in range(NX + 1):
+            u, v = i / NX, j / NY  # v = 0 abajo
+            x, z = (u - .5) * n["w"], (v - .5) * n["h"]
+            esquina = abs(2 * u - 1) ** 3 * (1 - v) ** 2.2
+            alza = .0012 + n["comba"] * esquina * (1 if (u - .5) * lado > 0 else .45) + .0016 * (1 - v) * (1 + math.sin(u * 5 + fase)) + .0006 * math.sin(v * 9 + u * 4 + fase)
+            if n.get("doblez"):  # la carta estuvo doblada en tres
+                alza += .0021 * max(0, 1 - abs(v - .345) / .035) + .0015 * max(0, 1 - abs(v - .67) / .03)
+            vs.append((n["x"] + x * math.cos(a) - z * math.sin(a), -.0365 - alza, n["y"] + x * math.sin(a) + z * math.cos(a)))
+            uv.append((u, v))
+    for j in range(NY):
+        for i in range(NX):
+            k = j * (NX + 1) + i
+            fs.append((k, k + 1, k + NX + 2, k + NX + 1))
+    me = bpy.data.meshes.new(nombre)
+    me.from_pydata(vs, [], fs)
+    capa = me.uv_layers.new(name="UVMap")
+    for l in me.loops:
+        capa.data[l.index].uv = uv[l.vertex_index]
+    for f in me.polygons:
+        f.use_smooth = True
+    m = bpy.data.materials.new(nombre)
+    m.use_nodes = True
+    t = m.node_tree
+    b = next(x for x in t.nodes if x.type == "BSDF_PRINCIPLED")
+    b.inputs["Roughness"].default_value = .93
+    im = t.nodes.new("ShaderNodeTexImage")
+    im.image = bpy.data.images.load(os.path.join(AQUI, "notas", nombre + ".png"))
+    t.links.new(im.outputs[0], b.inputs["Base Color"])
+    # Relieve de la fibra y de la prensa: la letra queda apenas hundida
+    c, e, tx, g = (t.nodes.new("ShaderNode" + k) for k in ("TexCoord", "Mapping", "TexImage", "Bump"))
+    e.inputs["Scale"].default_value = (n["w"] / .16, n["h"] / .16, 1)
+    tx.image = fibra
+    g.inputs["Strength"].default_value, g.inputs["Distance"].default_value = .55, .0011
+    t.links.new(c.outputs["UV"], e.inputs[0]); t.links.new(e.outputs[0], tx.inputs[0]); t.links.new(tx.outputs[0], g.inputs["Height"])
+    p = t.nodes.new("ShaderNodeBump")
+    p.inputs["Strength"].default_value, p.inputs["Distance"].default_value = .5, .0007
+    t.links.new(im.outputs[0], p.inputs["Height"]); t.links.new(g.outputs[0], p.inputs["Normal"]); t.links.new(p.outputs[0], b.inputs["Normal"])
+    me.materials.append(m)
+    o = D.new("nota_" + nombre, me)
+    S.collection.objects.link(o)
+    return o
+
+
+def chinche(n, u, v=None):
+    a = math.radians(n["giro"])
+    x, z = (u - .5) * n["w"], n["h"] / 2 - .015 if v is None else (v - .5) * n["h"]
+    c = Vector((n["x"] + x * math.cos(a) - z * math.sin(a), -.0405, n["y"] + x * math.sin(a) + z * math.cos(a)))
+    piezas = []
+    for r1, r2, h, y in ((.0068, .0062, .0022, 0), (.0040, .0046, .0060, -.0040), (.0074, .0066, .0024, -.0080)):
+        bpy.ops.mesh.primitive_cone_add(vertices=28, radius1=r1, radius2=r2, depth=h, location=c + Vector((0, y, 0)), rotation=(math.pi / 2, 0, 0))
+        piezas.append(bpy.context.object)
+    solo(piezas)
+    bpy.ops.object.join()
+    o = bpy.context.object
+    for f in o.data.polygons:
+        f.use_smooth = len(f.vertices) == 4
+    o.data.materials.append(bpy.data.materials["terracota" if u == .5 else "metal_negro"])
+    o.name = "nota_chinche"
+
+
+PAPELES = {k: v for k, v in NOTAS.items() if k != "_"}
+for k, n in PAPELES.items():
+    hoja_de_papel(k, n)
+    if k != "cv":
+        chinche(n, .5)
+    else:
+        chinche(n, 113 / 960, .5)  # en el ojal de la etiqueta
 
 # ---------- 2. Materiales que no se hornean bien tal cual
 for m in bpy.data.materials:
@@ -185,10 +270,10 @@ SALA = {"piso", "cielo_raso", "muro_fondo", "muro_derecho", "muro_entrada", "mur
 PESO = {"cielo_raso": 0.35, "muro_entrada": 0.4, "muro_ventanal": 0.7, "piso": 0.8, "libreria": 1.8, "repisa_1": 1.6, "repisa_2": 1.8, "repisa_3": 1.8,
         "mueble_bajo": 1.4, "escritorio": 1.3, "papeles_pizarron": 4.5, "pizarron": 1.5, "computador": 2, "tapete": 1.1,
         "maqueta_casa_blanco": 1.6, "maqueta_casa_madera": 1.6, "ph_lampara": 1.6}
-grupos = {"sala": [], "libros": [], "objetos": [], "gundam": [], "exterior": [D["exterior"]], "hojas": [hojas]}
+grupos = {"sala": [], "libros": [], "objetos": [], "gundam": [], "notas": [], "exterior": [D["exterior"]], "hojas": [hojas]}
 aparte = set(cuadernos) | set(metales) | {vidrio, hojas, D["exterior"]}
 for o in [o for o in S.objects if o.type == "MESH" and o not in aparte and len(o.data.polygons)]:
-    g = "gundam" if "gundam" in o.name else "libros" if o.name.startswith("libro_") else "sala" if o.name in SALA else "objetos"
+    g = "notas" if o.name.startswith("nota_") else "gundam" if "gundam" in o.name else "libros" if o.name.startswith("libro_") else "sala" if o.name in SALA else "objetos"
     grupos[g].append(o)
 
 if (b := D.get("gundam_bael")):
@@ -242,7 +327,7 @@ def visible(p, me):
 
 antes = desp = 0
 for o in todos:
-    if o in (hojas, D["exterior"]) or o.name in {"persiana", "ventanal", "planta"}:  # hojas y láminas de una sola cara
+    if o in (hojas, D["exterior"]) or o.name in {"persiana", "ventanal", "planta"} or (o.name.startswith("nota_") and "chinche" not in o.name):  # hojas y láminas de una sola cara
         continue
     me = o.data
     if o.name in {"piso", "cielo_raso"} or o.name.startswith("muro_"):  # del cascarón solo se quita lo que da hacia afuera
@@ -270,7 +355,8 @@ C = S.cycles
 C.device, C.samples, C.use_denoising, C.sample_clamp_indirect, C.max_bounces = "GPU", MUE, False, 4, 6
 S.render.image_settings.file_format = "PNG"
 vidrio.hide_render = True
-TAM = {"sala": 4096, "libros": 4096, "objetos": 4096, "gundam": 2048, "exterior": 1024, "hojas": 1024}
+# SOLO="nada" exporta el modelo sin hornear
+TAM = {"sala": 4096, "libros": 4096, "objetos": 4096, "notas": 4096, "gundam": 2048, "exterior": 1024, "hojas": 1024}
 listos = []
 for g, objs in grupos.items():
     objs = [o for o in objs if o and len(o.data.polygons)]
@@ -398,7 +484,7 @@ final = [o for _, o, _ in listos] + metales + cuadernos + [vidrio]
 vidrio.hide_render = False
 bpy.context.view_layer.update()
 solo(final)
-bpy.ops.export_scene.gltf(filepath=os.path.join(SAL, "sala.glb"), use_selection=True, export_image_format="WEBP", export_image_quality=82,
+bpy.ops.export_scene.gltf(filepath=os.path.join(SAL, "sala.glb"), use_selection=True, export_image_format="WEBP", export_image_quality=68,
                           export_animations=False, export_lights=False, export_cameras=False, export_draco_mesh_compression_enable=True,
                           export_draco_mesh_compression_level=6, export_draco_position_quantization=14, export_draco_texcoord_quantization=14)
 tri = sum(len(p.vertices) - 2 for o in final for p in o.data.polygons)
