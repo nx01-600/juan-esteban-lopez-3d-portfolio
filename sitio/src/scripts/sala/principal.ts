@@ -10,7 +10,7 @@ import { persona } from '../../data/persona';
 import { alAnimar, animar, frena, paso as pasoAnimaciones, quieto, suave } from './animar';
 import { Camara, LUGAR, type Estacion } from './camara';
 import { Libro } from './libro3d';
-import { crearNotas, enlaceEn } from './notas';
+import { crearNotas, crearRotulos, enlaceEn } from './notas';
 import { Paginas } from './texturas';
 import type { DatosCuaderno, Zona } from './tipos';
 import { crearVidrio } from './vidrio';
@@ -162,7 +162,7 @@ async function cargar() {
   escena.add(lampara, lampara.target, repisa);
 
   notas = await crearNotas(persona);
-  escena.add(notas);
+  escena.add(notas, crearRotulos());
 
   const c = document.createElement('canvas');
   c.width = c.height = 128;
@@ -178,7 +178,7 @@ async function cargar() {
 
   zonasClic.push(
     { caja: new Box3(new Vector3(0.16, 0.9, -0.05), new Vector3(1.8, 1.85, 0.06)), hacer: () => ir('pizarron'), en: ['entrada', 'escritorio', 'libreria'] },
-    { caja: new Box3(new Vector3(1.92, 0.3, 1.1), new Vector3(2.3, 2.4, 2.6)), hacer: () => ir('libreria'), en: ['entrada', 'escritorio', 'pizarron'] },
+    { caja: new Box3(new Vector3(1.92, 0.3, 1.1), new Vector3(2.3, 2.4, 2.6)), hacer: () => ir('libreria'), en: ['entrada', 'escritorio', 'pizarron', 'contacto'] },
     { caja: new Box3(new Vector3(-1.02, 0.7, 0.58), new Vector3(-0.22, 0.95, 2.4)), hacer: () => ir('escritorio'), en: ['entrada', 'libreria', 'pizarron'] },
     { caja: new Box3(new Vector3(0.07, 0.7, 0.12), new Vector3(0.5, 1.1, 0.38)), hacer: () => $<HTMLDialogElement>('#creditos').showModal(), en: ['entrada', 'escritorio', 'pizarron'] },
   );
@@ -191,8 +191,8 @@ let pila: number[] = [];
 let ocupado = false;
 const ACOSTADO = new Quaternion().setFromEuler(new Euler(-Math.PI / 2, 0, 0));
 const DE_FRENTE = new Quaternion().setFromEuler(new Euler(0, -Math.PI / 2, 0));
-const GROSOR = 0.0212;
-const enMesa = new Vector3(LUGAR.x + 0.002, LUGAR.y + 0.0098, LUGAR.z);
+const GROSOR = 0.0272;
+const enMesa = new Vector3(LUGAR.x + 0.002, LUGAR.y + 0.0137, LUGAR.z);
 const enPila = (n: number) => new Vector3(-0.885, 0.7505 + GROSOR * (n + 0.5), 2.1);
 const giroPila = (i: number) => new Quaternion().setFromEuler(new Euler(0, ((i * 37) % 11 - 5) * 0.018, 0)).multiply(ACOSTADO);
 
@@ -224,6 +224,7 @@ function ponerLibro(i: number) {
 function pintarLibro() {
   if (!libro) return;
   libro.pintar();
+  regla.style.setProperty('--avance', String(libro.avance));
   const abierto = Math.min(1, libro.avance, libro.ultimo - libro.avance);
   sombraLibro.visible = true;
   sombraLibro.scale.set((0.2 + 0.2 * Math.max(0, abierto)) * 1.6, 0.24 * 1.6, 1);
@@ -321,7 +322,7 @@ function mover(d: 1 | -1) {
 // ---------- Interfaz
 const cuenta = $('#cuenta');
 const [antesB, despuesB] = [$<HTMLButtonElement>('#antes'), $<HTMLButtonElement>('#despues')];
-const etapas = $('#etapas');
+const regla = $('#regla');
 
 function paginaVista(): number {
   if (!libro) return 0;
@@ -340,31 +341,36 @@ function rotulos() {
   $('#titulo-cuaderno').textContent = c.titulo;
   antesB.disabled = destino === 0;
   despuesB.disabled = destino === libro.ultimo;
-  if (etapas.dataset.de !== c.slug) {
-    etapas.dataset.de = c.slug;
-    etapas.replaceChildren(...c.etapas.map((e) => {
+  if (regla.dataset.de !== c.slug) {
+    regla.dataset.de = c.slug;
+    regla.style.setProperty('--n', String(libro.ultimo));
+    regla.replaceChildren(...c.etapas.map((e) => {
       const x = document.createElement('button');
       x.type = 'button';
       x.textContent = e.nombre;
       x.dataset.i = String(e.i);
-      x.addEventListener('click', () => { if (vertical) { cam.lado = e.i % 2 ? -1 : 1; cam.ir('lectura', 0.7); } pasarA(Math.ceil(e.i / 2)); });
+      x.style.setProperty('--p', String(Math.ceil(e.i / 2)));
+      x.addEventListener('click', () => { if (cam.lente.aspect < 0.85) { cam.lado = e.i % 2 ? -1 : 1; cam.ir('lectura', 0.7); } pasarA(Math.ceil(e.i / 2)); });
       return x;
     }));
   }
   const dentro = a > 0 && a < fin;
-  const activa = dentro ? [...etapas.children].filter((x) => Number((x as HTMLElement).dataset.i) <= b).pop() : null;
-  [...etapas.children].forEach((x) => x.toggleAttribute('aria-current', x === activa));
+  const activa = dentro ? [...regla.children].filter((x) => Number((x as HTMLElement).dataset.i) <= b).pop() : null;
+  [...regla.children].forEach((x) => x.toggleAttribute('aria-current', x === activa));
   if (cam.estacion === 'lectura') history.replaceState(null, '', `#${c.slug}/${a}`);
 }
 
 function rotularEstacion() {
-  raiz.dataset.estacion = cam.estacion;
+  raiz.dataset.estacion = cam.estacion === 'contacto' ? 'pizarron' : cam.estacion;
+  delete raiz.dataset.guia;
+  raiz.dataset.borde = '';
   $('#abrir').textContent = destino > 0 ? 'Seguir leyendo' : 'Abrir el cuaderno';
-  if (cam.estacion !== 'lectura') history.replaceState(null, '', cam.estacion === 'libreria' || cam.estacion === 'pizarron' ? `#${cam.estacion}` : location.pathname);
+  rotular();
+  if (cam.estacion !== 'lectura') history.replaceState(null, '', ['libreria', 'pizarron', 'contacto'].includes(cam.estacion) ? `#${cam.estacion}` : location.pathname);
 }
 
 function ir(e: Estacion, dura?: number) {
-  if (e === 'pizarron' || e === 'libreria') cam.lado = 1;
+  if (e === 'pizarron' || e === 'contacto' || e === 'libreria') cam.lado = 1;
   senalar(-1);
   const p = cam.ir(e, dura);
   rotularEstacion();
@@ -372,6 +378,42 @@ function ir(e: Estacion, dura?: number) {
   pedir();
   return p;
 }
+/** Título grande de abajo: lo que está en la mesa, o lo que se señala en la repisa. */
+let rotulado = '';
+function rotular() {
+  const enRepisa = cam.estacion === 'libreria';
+  const c = enRepisa ? cuadernos[senalado] : libro?.datos;
+  const [t, d] = c ? [c.titulo, enRepisa ? `${c.detalle}. ${c.resumen}` : c.resumen] : ['Doce proyectos', 'Acerca el mouse a un lomo para ver de qué trata y haz clic para llevarlo a la mesa.'];
+  if (t === rotulado) return;
+  rotulado = t;
+  const r = $('.rotulo');
+  $('#rotulo-t').textContent = t;
+  $('#rotulo-d').textContent = d;
+  r.classList.remove('cambia');
+  void r.offsetWidth; // reinicia la entrada
+  r.classList.add('cambia');
+}
+
+/** Destinos que se descubren al acercar el mouse a un borde, según dónde se esté. */
+const BORDES: Partial<Record<Estacion, string[]>> = {
+  entrada: ['arriba', 'derecha'], escritorio: ['arriba', 'derecha'], libreria: ['izquierda'], pizarron: ['abajo', 'derecha'], contacto: ['abajo', 'derecha'],
+};
+function acercarBorde(x: number, y: number) {
+  const hay = cam.viajando || ocupado || agarre ? [] : BORDES[cam.estacion] ?? [];
+  const cerca = y < 0.2 && x > 0.2 && x < 0.72 ? 'arriba' : y > 0.84 && x > 0.25 && x < 0.75 ? 'abajo' : x > 0.8 && y > 0.14 && y < 0.84 ? 'derecha' : x < 0.17 && y > 0.14 && y < 0.8 ? 'izquierda' : '';
+  // Una vez visible, aguanta hasta que el mouse se aleje de verdad
+  const v = raiz.dataset.borde;
+  const sigue = (v === 'arriba' && y < 0.27 && x > 0.2 && x < 0.8) || (v === 'abajo' && y > 0.74 && x > 0.2 && x < 0.8) || (v === 'derecha' && x > 0.7 && y > 0.14 && y < 0.84) || (v === 'izquierda' && x < 0.28 && y > 0.14 && y < 0.8);
+  raiz.dataset.borde = hay.includes(cerca) ? cerca : sigue && hay.includes(v!) ? v! : '';
+}
+/** La primera vez se muestran solos un momento, para que se sepa que existen. */
+async function guiar() {
+  if (cam.estacion !== 'escritorio' || tactil) return;
+  raiz.dataset.guia = '';
+  await new Promise((r) => setTimeout(r, 2600));
+  delete raiz.dataset.guia;
+}
+
 const escritorio = () => { if (!ocupado) ir('escritorio'); };
 
 document.querySelectorAll<HTMLElement>('[data-ir]').forEach((b) => b.addEventListener('click', (ev) => {
@@ -382,11 +424,12 @@ document.querySelectorAll<HTMLElement>('[data-cuaderno]').forEach((b) => b.addEv
 antesB.addEventListener('click', () => mover(-1));
 despuesB.addEventListener('click', () => mover(1));
 $('#abrir').addEventListener('click', () => leer());
+$('#ver-creditos').addEventListener('click', () => $<HTMLDialogElement>('#creditos').showModal());
 
 // Imagen ampliada
 const visor = $<HTMLDialogElement>('#visor');
 const grande = visor.querySelector('img')!;
-const marco = visor.querySelector<HTMLElement>('.marco')!;
+const marco = visor.querySelector<HTMLElement>('.lienzo')!;
 function acercar(si: boolean, fx = 0.5, fy = 0.5) {
   visor.classList.toggle('cerca', si);
   $('#acercar').textContent = si ? 'Alejar' : 'Acercar';
@@ -395,6 +438,7 @@ function acercar(si: boolean, fx = 0.5, fy = 0.5) {
 function ampliar(z: Zona) {
   grande.src = z.imagen;
   grande.alt = z.titulo ?? 'Imagen ampliada';
+  visor.querySelector('p')!.textContent = z.titulo ?? libro?.datos.titulo ?? '';
   acercar(false);
   visor.showModal();
 }
@@ -406,7 +450,6 @@ document.querySelectorAll<HTMLElement>('dialog [data-cerrar]').forEach((b) => b.
 // ---------- Ratón, dedo y teclado
 const rayo = new Raycaster();
 const punto = new Vector2();
-const etiqueta = $('#etiqueta');
 let senalado = -1;
 
 function apuntar(x: number, y: number) {
@@ -430,7 +473,7 @@ function zonaClic() {
   return mejor;
 }
 function notaBajo() {
-  if (cam.estacion !== 'pizarron') return null;
+  if (cam.estacion !== 'pizarron' && cam.estacion !== 'contacto') return null;
   const c = rayo.intersectObjects(notas.children.filter((o) => o.userData.enlaces), false)[0];
   return c?.uv ? enlaceEn(c.object, c.uv.x, c.uv.y) ?? null : null;
 }
@@ -447,12 +490,8 @@ function senalar(i: number) {
   };
   if (senalado >= 0) asomar(senalado, casa[senalado].x);
   senalado = i;
-  if (i >= 0) {
-    asomar(i, casa[i].x - 0.05);
-    etiqueta.querySelector('strong')!.textContent = cuadernos[i].titulo;
-    etiqueta.querySelector('span')!.textContent = cuadernos[i].detalle;
-  }
-  etiqueta.classList.toggle('ver', i >= 0);
+  if (i >= 0) asomar(i, casa[i].x - 0.06);
+  rotular();
 }
 
 function mirarBajo(x: number, y: number) {
@@ -468,7 +507,6 @@ function mirarBajo(x: number, y: number) {
     raiz.classList.toggle('lupa', !!t && cam.estacion === 'lectura' && !!zonaDe(t.hoja, t.u, t.v));
   }
   senalar(ahora);
-  if (ahora >= 0) etiqueta.style.translate = `${limitar(x, 150, innerWidth - 150)}px ${y}px`;
   raiz.classList.toggle('mano', mano);
 }
 
@@ -480,12 +518,12 @@ lienzo.addEventListener('pointerdown', (e) => {
   agarre = { id: e.pointerId, x: e.clientX, y: e.clientY, ux: e.clientX, uy: e.clientY, modo: 'nada', desde: destino, enLibro };
   lienzo.setPointerCapture(e.pointerId);
 });
-lienzo.addEventListener('pointermove', (e) => {
+addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse') {
     cam.raton = { x: (e.clientX / innerWidth) * 2 - 1, y: (e.clientY / innerHeight) * 2 - 1 };
-    ultimoRaton = { x: e.clientX, y: e.clientY };
-    raiz.classList.toggle('borde-der', e.clientX > innerWidth * 0.7);
-    raiz.classList.toggle('borde-izq', e.clientX < innerWidth * 0.3);
+    ultimoRaton = e.target === lienzo ? { x: e.clientX, y: e.clientY } : null;
+    if (!ultimoRaton && senalado >= 0) senalar(-1);
+    acercarBorde(e.clientX / innerWidth, e.clientY / innerHeight);
     pedir();
   }
   const g = agarre;
@@ -585,8 +623,8 @@ lienzo.addEventListener('webglcontextlost', () => location.reload());
     ir('lectura', 2.2);
     await libro!.listo(Math.ceil(n / 2));
     pasarA(Math.ceil(n / 2), 1.2);
-  } else if (slug === 'libreria' || slug === 'pizarron') ir(slug, 2.2);
-  else { await new Promise((r) => setTimeout(r, quieto.matches ? 0 : 900)); if (cam.estacion === 'entrada' && !cam.viajando) ir('escritorio', 3); }
+  } else if (slug === 'libreria' || slug === 'pizarron' || slug === 'contacto') ir(slug, 2.2);
+  else { await new Promise((r) => setTimeout(r, quieto.matches ? 0 : 900)); if (cam.estacion === 'entrada' && !cam.viajando) { await ir('escritorio', 3); guiar(); } }
 })();
 
-if (import.meta.env.DEV || new URLSearchParams(location.search).has('prueba')) Object.assign(window, { __sala: { cam, ir, elegir, leer, pasarA, mover, render, escena, get libro() { return libro; }, get pila() { return pila; }, get ocupado() { return ocupado; }, pintarLibro, pedir } });
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('prueba')) Object.assign(window, { __sala: { cam, ir, elegir, leer, pasarA, mover, render, escena, get libro() { return libro; }, get pila() { return pila; }, get ocupado() { return ocupado; }, pintarLibro, pedir, mallas, get notas() { return notas; } } });

@@ -164,6 +164,7 @@ libro.addEventListener('click', (e) => {
   if (boton) {
     grande.src = boton.dataset.grande!;
     grande.alt = boton.dataset.alt!;
+    visor.querySelector('p')!.textContent = boton.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
     acercar(false);
     visor.showModal();
     return;

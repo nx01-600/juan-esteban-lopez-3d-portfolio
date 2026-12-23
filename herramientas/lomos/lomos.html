@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8">
+<!-- Lomos de los 12 cuadernos, en el orden de cuaderno_01 a cuaderno_12. Se captura a 2592 x 1920 como lomos.png -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@700&display=block">
+<style>
+  body { margin: 0; display: flex; width: 2592px; height: 1920px; background: #A34A29; }
+  div { position: relative; width: 216px; height: 1920px; color: #fff; font: 700 122px/1 'El Messiri'; background: linear-gradient(90deg, #8a3c20, #ad5230 22%, #ad5230 78%, #8f4023); }
+  b { position: absolute; top: 74px; width: 216px; text-align: center; font-size: 132px; }
+  span { position: absolute; left: 108px; top: 272px; transform-origin: 0 0; rotate: 90deg; translate: 66px 0; white-space: nowrap; }
+</style>
+<script>
+  const t = [['08', 'Museo de Historia y Cultura'], ['01', 'Mirador del Salado de Consotá'], ['06', 'Tejido de ciudad, San Mateo'], ['04', 'Vivienda colectiva'], ['02', 'Parador restaurante'], ['05', 'La Pradera y Santa Mónica'], ['07', 'Ejercicio colectivo'], ['03', 'UVA deportiva y recreativa'], ['01', 'Vivienda en un nivel'], ['02', 'Vivienda medianera'], ['03', 'Casa en Bogotá'], ['04', 'Edificio residencial']];
+  document.write(t.map(([n, x]) => `<div><b>${+n}</b><span>${x}</span></div>`).join(''));
+</script>

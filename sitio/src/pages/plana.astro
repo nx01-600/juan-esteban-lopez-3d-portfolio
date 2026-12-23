@@ -1,113 +1,128 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Tapa from '../components/Tapa.astro';
-import { cuadernitos } from '../data/cuadernitos';
+import Trazo from '../components/Trazo.astro';
+import { cuadernitos, type Figura } from '../data/cuadernitos';
 import { persona } from '../data/persona';
-import render from '../assets/museo/render-exterior.webp';
-import forma1 from '../assets/museo/forma-1.webp';
-import forma3 from '../assets/museo/forma-3.webp';
-import forma5 from '../assets/museo/forma-5.webp';
-const filas = [
-  { id: 'universidad', nombre: 'Universidad', texto: 'Los proyectos de taller, del primer semestre al séptimo.' },
-  { id: 'unoauno', nombre: 'UNO A UNO', texto: 'Mis proyectos por fuera de la universidad: diseño, planos y renders.' },
+import portada from '../assets/museo/render-exterior.webp';
+
+const grupos = [
+  { id: 'universidad', nombre: 'Universidad', texto: 'Ocho proyectos de taller, del primer semestre al séptimo.' },
+  { id: 'unoauno', nombre: 'UNO A UNO', texto: 'Cuatro proyectos por fuera de la universidad: diseño, planos y renders.' },
 ] as const;
+const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas.find((p) => p.tipo === 'imagen')!.figura;
 ---
-<Base titulo="Juan Esteban López | Cuadernitos de arquitectura" descripcion="Portafolio de arquitectura de Juan Esteban López. Un cuadernito por proyecto, de la primera idea a la entrega final." clase="inicio">
-  <header class="ancho">
-    <a href="/plana/" class="marca">Juan Esteban López</a>
-    <nav aria-label="Principal"><a href="/">Sala 3D</a><a href="#cuadernitos">Proyectos</a><a href="#contacto">Contacto</a></nav>
+<Base titulo="Juan Esteban López | Proyectos de arquitectura" descripcion="Portafolio de arquitectura de Juan Esteban López. Un cuaderno por proyecto, de la primera idea a la entrega final." clase="plana">
+  <header>
+    <a href="/plana/" class="marca">{persona.nombre}</a>
+    <nav aria-label="Principal"><a class="enlace" href="#cuadernitos">Proyectos</a><a class="enlace" href="#contacto">Contacto</a><a class="enlace" href="/">Sala 3D</a></nav>
   </header>
   <main>
-    <section class="hola ancho">
+    <section class="hola">
+      <Image src={portada} alt="Render del Museo de Historia y Cultura al atardecer, con su estructura roja en voladizo." widths={[900, 1500, 2400]} sizes="100vw" quality={82} loading="eager" fetchpriority="high" />
       <div>
-        <h1><span>Mi nombre es</span> Juan Esteban López</h1>
+        <h1>{persona.nombre}</h1>
         <p>{persona.presentacion}</p>
-        <a class="boton" href="#cuadernitos">Ver los cuadernitos</a>
+        <a class="boton claro" href="#cuadernitos">Ver los proyectos</a>
       </div>
-      <a class="abierto" href="/cuadernitos/museo/" aria-label="Abrir el cuadernito del Museo de Historia y Cultura">
-        <span class="hoja pasos">{[forma1, forma3, forma5].map((f) => <Image src={f} alt="" width={440} loading="eager" />)}</span>
-        <span class="hoja"><Image src={render} alt="" widths={[480, 900, 1400]} sizes="(min-width: 900px) 50vw, 100vw" loading="eager" fetchpriority="high" /></span>
-      </a>
     </section>
-    <div id="cuadernitos" class="mesa ancho">
-      {filas.map((f) => (
-        <section aria-labelledby={f.id}>
-          <div class="cab"><h2 id={f.id}>{f.nombre}</h2><p>{f.texto}</p></div>
-          <ul>
-            {cuadernitos.filter((c) => c.categoria === f.id).map((c) => (
-              <li>
-                {c.contenido
-                  ? <a class="cuaderno" href={`/cuadernitos/${c.slug}/`}><span class="dentro"></span><span class="cubierta"><Tapa c={c} /></span></a>
-                  : <div class="cuaderno espera"><span class="cubierta"><Tapa c={c} /></span><small>En preparación</small></div>}
-              </li>
-            ))}
+
+    <div id="cuadernitos">
+      {grupos.map((g) => (
+        <section class="estante" aria-labelledby={g.id}>
+          <div class="cab"><h2 id={g.id}>{g.nombre}</h2><p>{g.texto}</p></div>
+          <ul class={g.id}>
+            {cuadernitos.filter((c) => c.categoria === g.id).sort((a, b) => a.numero.localeCompare(b.numero)).map((c) => {
+              const f = imagen(c);
+              return (
+                <li class:list={{ fija: ['restaurante', 'vivienda-medianera'].includes(c.slug) }}>
+                  <a href={`/cuadernitos/${c.slug}/`}>
+                    <Image src={f.src} alt="" widths={[600, 1000, 1600]} sizes="(min-width: 900px) 60vw, 100vw" quality={78} loading="lazy" />
+                    <span class="lomo" aria-hidden="true"><b>{Number(c.numero)}</b><span>{c.corto}</span></span>
+                    <span class="abierto"><strong>{c.titulo}</strong><span>{c.detalle}. {c.contenido!.resumen}</span><em>Abrir el cuaderno <Trazo hacia="der" /></em></span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
     </div>
+
     <section id="contacto" class="contacto">
-      <div class="ancho">
-        <div>
-          <h2>Hablemos</h2>
-          <ul class="vias">
-            {persona.vias.map((v) => <li><a href={v.href}>{v.nombre === 'Correo' ? v.texto : `${v.nombre} ${v.texto}`}</a></li>)}
-            <li>{persona.ciudad}</li>
-          </ul>
-        </div>
-        <div><h3>Lo que hago</h3><ul>{persona.hace.map((s) => <li>{s}</li>)}</ul></div>
-      </div>
-      <p class="ancho credito">Diseño y desarrollo web: Nicolás Carreño Tascón</p>
+      <h2>Hablemos</h2>
+      <ul class="vias">{persona.vias.map((v) => <li><span>{v.nombre}</span><a href={v.href}>{v.texto}</a></li>)}</ul>
+      <div class="hace"><h3>Lo que hago</h3><p>{persona.hace.join(', ')}.</p><p>{persona.ciudad}.</p></div>
+      <p class="credito">Diseño y desarrollo web: Nicolás Carreño Tascón</p>
     </section>
   </main>
 </Base>
-<style>
-  .ancho { width: min(1360px, 100% - clamp(2rem, 7vw, 7rem)); margin-inline: auto; }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
-  header a { text-decoration: none; padding: .6rem 0; }
-  .marca { font-weight: 700; }
-  nav { display: flex; gap: 1.6rem; }
-  nav a:hover { color: var(--terracota); }
+<style is:global>
+  .plana { --lado: clamp(1.2rem, 3.4vw, 3.6rem); font-family: var(--titular); font-weight: 500; }
+  .plana header { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.4rem var(--lado); }
+  .plana header nav { display: flex; gap: clamp(1.1rem, 2.6vw, 2.6rem); }
+  .marca { font: 700 clamp(1.3rem, 2vw, 1.75rem)/1 var(--titular); letter-spacing: -.01em; text-decoration: none; }
 
-  .hola { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; min-height: min(680px, calc(100dvh - 90px)); padding: 1.5rem 0 4rem; }
-  h1 { font-size: clamp(2.7rem, 5.6vw, 5.4rem); font-weight: 800; color: var(--terracota); line-height: .98; letter-spacing: -.035em; }
-  h1 span { display: block; font-size: .36em; font-weight: 500; letter-spacing: -.01em; color: var(--grafito); margin-bottom: .5em; }
-  .hola p { font-size: clamp(1.05rem, 1.35vw, 1.25rem); max-width: 36ch; margin: 1.6rem 0 1.8rem; }
-  .boton { display: inline-block; background: var(--terracota); color: var(--papel); font-weight: 600; text-decoration: none; padding: .9rem 1.5rem; border-radius: 3px; }
-  .boton:hover { background: var(--grafito); }
-  .abierto { display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 2 / 1; rotate: -2deg; filter: drop-shadow(0 22px 26px rgb(47 46 43 / .24)); transition: rotate .4s; }
-  .abierto:hover { rotate: 0deg; }
-  .hoja { position: relative; overflow: hidden; background: var(--papel); border-radius: 0 5px 5px 0; }
-  .hoja.pasos { border-radius: 5px 0 0 5px; display: grid; align-content: space-evenly; justify-items: center; padding: 4%; }
-  .pasos img { width: 56%; mix-blend-mode: multiply; }
-  .hoja:not(.pasos) img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% center; }
-  .hoja::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgb(47 46 43 / .22), transparent 8%); }
-  .hoja.pasos::after { background: linear-gradient(to left, rgb(47 46 43 / .2), transparent 8%); }
+  .hola { position: relative; min-height: 100svh; display: flex; align-items: flex-end; padding: 8rem var(--lado) clamp(2rem, 6vh, 4rem); isolation: isolate; }
+  .hola > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 42%; }
+  .hola::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgb(18 13 10 / .72), transparent 24%), linear-gradient(transparent 30%, rgb(18 13 10 / .72) 68%, var(--noche)); }
+  .hola div { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 1.4rem 3rem; align-items: end; }
+  .hola h1 { grid-column: 1 / -1; font-size: clamp(3.4rem, 10.6vw, 11rem); font-weight: 700; line-height: .86; letter-spacing: -.035em; }
+  .hola p { max-width: 46ch; font-size: clamp(1.1rem, 1.6vw, 1.5rem); font-weight: 600; line-height: 1.35; text-wrap: pretty; }
 
-  .mesa { scroll-margin-top: 1rem; }
-  .mesa section { padding: 2.5rem 0 3.5rem; }
-  .cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.5rem; margin-bottom: 1.8rem; }
-  h2 { font-size: clamp(1.9rem, 3vw, 2.8rem); font-weight: 700; }
-  .cab p { color: var(--suave); }
-  .mesa ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 44%), 1fr)); gap: 3.2rem clamp(1rem, 2.4vw, 2.2rem); }
-  .cuaderno { display: block; position: relative; aspect-ratio: 1; perspective: 1400px; color: inherit; text-decoration: none; }
-  .cubierta { position: absolute; inset: 0; transform-origin: left center; transition: transform .55s cubic-bezier(.3, .7, .2, 1); box-shadow: 0 8px 20px rgb(47 46 43 / .2); border-radius: 2px 6px 6px 2px; }
-  .dentro { position: absolute; inset: 1.5% 1.5% 1.5% 0; background: repeating-linear-gradient(to right, transparent 0 calc(100% - 5px), rgb(47 46 43 / .12) calc(100% - 5px) calc(100% - 4px), transparent calc(100% - 4px)) var(--papel); border-radius: 0 5px 5px 0; box-shadow: 0 10px 22px rgb(47 46 43 / .2); }
-  a.cuaderno:is(:hover, :focus-visible) .cubierta { transform: rotateY(-28deg); }
-  .espera .cubierta { box-shadow: none; }
-  .espera :global(.tapa) { background: color-mix(in srgb, var(--barro) 30%, var(--arena)); color: #6E3520; }
-  .espera :global(.tapa::before) { background: rgb(154 74 44 / .3); }
-  .espera :global(.tapa.unoauno) { background: color-mix(in srgb, var(--piedra) 35%, var(--arena)); color: #4A463F; }
-  .espera small { position: absolute; top: calc(100% + .45rem); left: 0; font-size: .85rem; color: var(--suave); }
+  .estante { padding: clamp(4rem, 11vh, 7.5rem) 0 0; scroll-margin-top: 0; }
+  .cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .6rem 3rem; padding: 0 var(--lado); margin-bottom: 2rem; }
+  .cab h2 { font-size: clamp(2.8rem, 6.4vw, 6rem); font-weight: 700; line-height: .95; letter-spacing: -.03em; }
+  .cab p { max-width: 34ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); font-weight: 600; line-height: 1.35; color: var(--humo); }
 
-  .contacto { background: var(--terracota); color: var(--papel); padding: 4.5rem 0 1.5rem; margin-top: 3rem; }
-  .contacto > div { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
-  .contacto h2 { font-size: clamp(2.6rem, 6vw, 5rem); margin-bottom: 1.4rem; }
-  .contacto h3 { font-size: 1.15rem; margin-bottom: .8rem; }
-  .vias { font-size: clamp(1.05rem, 1.7vw, 1.4rem); line-height: 1.9; }
-  .credito { margin-top: 4rem; font-size: .9rem; }
-  @media (max-width: 860px) {
-    .hola { grid-template-columns: minmax(0, 1fr); gap: 2.6rem; padding-top: 1.5rem; }
-    .contacto > div { grid-template-columns: 1fr; }
+  .estante a { position: relative; display: block; height: 100%; overflow: hidden; text-decoration: none; color: #fff; background: var(--carbon); }
+  .estante a > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .abierto { position: absolute; inset: auto 0 0; padding: 9rem clamp(1.2rem, 2.4vw, 2.4rem) clamp(1.3rem, 2.4vw, 2.2rem); background: linear-gradient(transparent, rgb(18 13 10 / .88) 62%); display: grid; gap: .6rem; }
+  .abierto strong { font-size: clamp(1.9rem, 3.5vw, 3.5rem); font-weight: 700; line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+  .abierto > span { max-width: 44ch; font-size: clamp(1.02rem, 1.25vw, 1.2rem); font-weight: 600; line-height: 1.35; }
+  .abierto em { display: inline-flex; align-items: center; gap: .7rem; margin-top: .5rem; font-style: normal; font-size: 1.1rem; font-weight: 700; color: var(--brasa); }
+  .lomo { display: none; }
+
+  @media (min-width: 900px) {
+    .estante ul { display: flex; gap: 3px; height: min(82vh, 860px); }
+    .estante li { flex: 1 1 0; min-width: 0; transition: flex-grow .85s var(--sale); }
+    .estante a { outline-offset: -8px; }
+    /* La imagen no se deforma: siempre mide lo mismo y el lomo la destapa */
+    .estante a > img { left: 50%; right: auto; width: 62vw; max-width: none; translate: -50% 0; }
+    .estante .unoauno a > img { width: 80vw; }
+    .estante a::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(18 13 10 / .9) 75%); opacity: 0; transition: opacity .5s; }
+    .estante a:is(:hover, :focus-visible)::after, .estante ul:not(:has(a:is(:hover, :focus-visible))) li.fija a::after { opacity: 1; }
+    .abierto { z-index: 1; background: none; }
+    .lomo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 1.8rem; padding: 1.8rem 0; background: linear-gradient(90deg, #7d351b, var(--arcilla) 20%, var(--arcilla) 80%, #81381d); transition: opacity .5s; }
+    .unoauno .lomo { background: linear-gradient(90deg, #17100c, #33271f 20%, #33271f 80%, #1a120e); }
+    .lomo b { font-size: 2.6rem; line-height: 1; }
+    .lomo span { writing-mode: vertical-rl; font-size: clamp(1.9rem, 2.7vw, 2.9rem); font-weight: 700; line-height: 1; letter-spacing: -.015em; white-space: nowrap; }
+    .abierto { width: 58vw; max-width: 900px; opacity: 0; visibility: hidden; transform: translateY(1.2rem); transition: opacity .3s, transform .8s var(--sale); }
+    /* Abierto: el señalado, o el marcado como fijo si no hay ninguno */
+    .estante li:has(a:is(:hover, :focus-visible)), .estante ul:not(:has(a:is(:hover, :focus-visible))) li.fija { flex-grow: 7.5; }
+    .unoauno li:has(a:is(:hover, :focus-visible)), ul.unoauno:not(:has(a:is(:hover, :focus-visible))) li.fija { flex-grow: 9; }
+    .estante a:is(:hover, :focus-visible) .lomo, .estante ul:not(:has(a:is(:hover, :focus-visible))) li.fija .lomo { opacity: 0; }
+    .estante a:is(:hover, :focus-visible) .abierto, .estante ul:not(:has(a:is(:hover, :focus-visible))) li.fija .abierto { opacity: 1; visibility: visible; transform: none; transition-delay: .18s, .12s; }
   }
+  @media (max-width: 899px) {
+    .hola div { grid-template-columns: 1fr; }
+    .hola .boton { justify-self: start; }
+    .estante ul { display: grid; gap: 3px; }
+    .estante li { height: 86vw; max-height: 74svh; }
+  }
+  @media (max-width: 520px) { .plana header nav a[href='#cuadernitos'] { display: none; } }
+
+  .contacto { display: grid; grid-template-columns: 7fr 4fr; gap: clamp(2rem, 5vw, 5rem); margin-top: clamp(4rem, 11vh, 7.5rem); padding: clamp(3.5rem, 10vh, 7rem) var(--lado) 1.6rem; background: var(--arcilla); }
+  .contacto h2 { grid-column: 1 / -1; font-size: clamp(3.6rem, 12vw, 11rem); font-weight: 700; line-height: .84; letter-spacing: -.035em; }
+  .contacto .vias li { padding: 1.1rem 0 .8rem; border-top: 2px solid rgb(255 255 255 / .35); display: grid; grid-template-columns: 8.5rem 1fr; align-items: baseline; gap: 1rem; }
+  .contacto .vias span { font-size: 1.1rem; font-weight: 700; color: #FFE3D6; }
+  .contacto .vias a { font-size: clamp(1.45rem, 3vw, 2.7rem); font-weight: 700; line-height: 1.1; letter-spacing: -.015em; text-decoration: none; overflow-wrap: anywhere; transition: color .3s; }
+  .contacto .vias a:hover { color: var(--noche); }
+  .contacto :focus-visible { outline-color: #fff; }
+  .hace { align-self: end; }
+  .hace h3 { font-size: 1.7rem; font-weight: 700; margin-bottom: .6rem; }
+  .hace p { font-size: 1.15rem; font-weight: 600; line-height: 1.45; }
+  .hace p + p { margin-top: .8rem; }
+  .credito { grid-column: 1 / -1; margin-top: clamp(1rem, 5vh, 3rem); font-weight: 600; }
+  @media (max-width: 899px) { .contacto { grid-template-columns: 1fr; } .contacto .vias li { grid-template-columns: 1fr; gap: .1rem; } }
 </style>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Trazo from '../../components/Trazo.astro';
 import Pagina from '../../components/Pagina.astro';
 import { cuadernitos, ETAPAS, type Etapa } from '../../data/cuadernitos';
 
@@ -16,8 +17,9 @@ const etapas = (Object.keys(ETAPAS) as Etapa[])
 ---
 <Base titulo={`${c.titulo} | Juan Esteban López`} descripcion={resumen} clase="lector">
   <header>
-    <a href="/plana/#cuadernitos">Cuadernitos</a>
-    <nav aria-label="Etapas del proyecto">{etapas.map((e) => <a href={`#p${e.i}`} data-etapa={e.i}>{e.nombre}</a>)}</nav>
+    <a class="volver" href="/plana/#cuadernitos"><Trazo hacia="izq" /><span>Proyectos</span></a>
+    <h1>{c.titulo}</h1>
+    <nav aria-label="Etapas del proyecto">{etapas.map((e) => <a class="enlace" href={`#p${e.i}`} data-etapa={e.i}>{e.nombre}</a>)}</nav>
   </header>
   <main>
     <div class="escena">
@@ -25,32 +27,33 @@ const etapas = (Object.keys(ETAPAS) as Etapa[])
     </div>
   </main>
   <div class="control">
-    <button type="button" id="antes" aria-label="Página anterior">←</button>
-    <span id="cuenta" class="mono" aria-live="polite"></span>
-    <button type="button" id="despues" aria-label="Página siguiente">→</button>
+    <button type="button" id="antes" aria-label="Página anterior"><Trazo hacia="izq" /></button>
+    <span id="cuenta" aria-live="polite"></span>
+    <button type="button" id="despues" aria-label="Página siguiente"><Trazo hacia="der" /></button>
   </div>
   <dialog id="visor" aria-label="Imagen ampliada">
-    <div class="barra"><button type="button" id="acercar">Acercar</button><button type="button" id="cerrar">Cerrar</button></div>
+    <div class="barra"><p></p><button type="button" class="enlace" id="acercar">Acercar</button><button type="button" class="enlace" id="cerrar">Cerrar</button></div>
     <div class="lienzo"><img alt="" /></div>
   </dialog>
   <script>import '../../scripts/lector.ts';</script>
 </Base>
 <style is:global>
   /* Sin JavaScript: columna de páginas */
-  .lector header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.5rem; align-items: center; padding: .7rem clamp(1rem, 3vw, 2rem); }
-  .lector header a { text-decoration: none; padding: .45rem 0; }
-  .lector header > a::before { content: '← '; }
-  .lector nav { display: flex; gap: .3rem; }
-  .lector nav a { padding: .45rem .8rem; border-radius: 3px; font-weight: 600; font-size: .95rem; }
-  .lector nav a:hover { background: rgb(207 142 110 / .3); }
-  .lector nav a[aria-current] { background: var(--terracota); color: var(--papel); }
+  .lector { background: radial-gradient(75% 80% at 50% 46%, #4a2718, #21150f 62%, var(--noche)); }
+  .lector header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .3rem 1.5rem; padding: 1.1rem clamp(1.1rem, 3vw, 3rem) .5rem; font-family: var(--titular); }
+  .lector header h1 { font-size: clamp(1.35rem, 2.2vw, 2rem); font-weight: 700; line-height: 1; text-align: center; }
+  .volver { display: inline-flex; align-items: center; gap: .7rem; justify-self: start; font: 700 1.1rem/1 var(--titular); text-decoration: none; transition: color .3s, transform .5s var(--sale); }
+  .volver span { padding-top: .2rem; }
+  .volver:hover { color: var(--brasa); transform: translateX(-4px); }
+  .lector nav { display: flex; gap: clamp(.9rem, 2vw, 1.8rem); justify-self: end; }
   .pagina { width: min(100%, 640px); aspect-ratio: 1; margin: 0 auto 1rem; }
   html:not(.js) .control { display: none; }
-  .control { display: flex; justify-content: center; align-items: center; gap: 1.2rem; }
-  .control button { width: 44px; height: 44px; font-size: 1.3rem; border-radius: 50%; }
-  .control button:hover:not(:disabled) { background: rgb(207 142 110 / .35); }
-  .control button:disabled { opacity: .3; cursor: default; }
-  .control span { min-width: 9ch; text-align: center; font-size: .9rem; }
+  .control { display: flex; justify-content: center; align-items: center; gap: .4rem; font-family: var(--titular); }
+  .control button { display: grid; place-items: center; width: 56px; height: 46px; font-size: 1.6rem; transition: color .3s, transform .5s var(--sale); }
+  #antes:hover { transform: translateX(-5px); color: var(--brasa); }
+  #despues:hover { transform: translateX(5px); color: var(--brasa); }
+  .control button:disabled { opacity: .28; cursor: default; transform: none; color: inherit; }
+  .control span { min-width: 9.5ch; padding-top: .25rem; text-align: center; font-size: 1.3rem; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
 
   .js:has(.lector) { overflow: hidden; }
   .js .lector { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
@@ -66,18 +69,17 @@ const etapas = (Object.keys(ETAPAS) as Etapa[])
   .hojear .escena { --alto: min(calc(100dvh - 128px), calc((100vw - 120px) / 2)); height: 100%; display: grid; place-items: center; perspective: 5200px; }
   .hojear .libro { position: relative; height: var(--alto); width: calc(var(--alto) * 2); transform-style: preserve-3d; touch-action: pan-y; cursor: grab; user-select: none; }
   .hojear .libro.arrastra, .hojear .libro.arrastra * { cursor: grabbing !important; }
-  .hojear .pagina { position: absolute; top: 0; width: 50%; height: 100%; aspect-ratio: auto; margin: 0; backface-visibility: hidden; box-shadow: 0 10px 30px rgb(47 46 43 / .16); }
+  .hojear .pagina { position: absolute; top: 0; width: 50%; height: 100%; aspect-ratio: auto; margin: 0; backface-visibility: hidden; box-shadow: 0 10px 30px rgb(8 4 2 / .5); }
   .hojear .der { left: 50%; transform-origin: left center; border-radius: 0 5px 5px 0; }
   .hojear .izq { left: 0; transform-origin: right center; border-radius: 5px 0 0 5px; }
   .hojear .pagina:not(.tapa, .contratapa)::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
   .hojear .der:not(.tapa)::after { background: linear-gradient(to right, rgb(47 46 43 / .17), transparent 7%); }
   .hojear .izq:not(.contratapa)::after { background: linear-gradient(to left, rgb(47 46 43 / .17), transparent 7%); }
 
-  #visor { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: var(--papel); }
-  #visor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-  #visor .barra { display: flex; justify-content: flex-end; gap: .5rem; padding: .6rem 1rem; }
-  #visor .barra button { padding: .55rem 1.1rem; border-radius: 3px; background: var(--terracota); color: var(--papel); font-weight: 600; }
-  #visor .lienzo { overflow: auto; display: grid; overscroll-behavior: contain; }
-  #visor img { margin: auto; max-width: 100%; max-height: calc(100dvh - 66px); cursor: zoom-in; }
-  #visor.cerca img { max-width: none; max-height: none; cursor: zoom-out; }
+  .pagina { color: var(--grafito); }
+  @media (max-width: 899px) {
+    .lector header { grid-template-columns: auto 1fr; padding-top: .8rem; }
+    .lector header h1 { text-align: right; font-size: 1.25rem; }
+    .lector nav { grid-column: 1 / -1; justify-self: center; }
+  }
 </style>

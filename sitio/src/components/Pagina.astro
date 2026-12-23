@@ -8,7 +8,7 @@ const k = c.contenido!;
 const nombre = p.tipo === 'hoja' ? `${ETAPAS[p.etapa]}: ${p.titulo}` : { tapa: 'Tapa', contratapa: 'Contratapa', ficha: 'Ficha del proyecto', imagen: 'Resultado' }[p.tipo];
 ---
 <section class:list={['pagina', p.tipo, i % 2 ? 'izq' : 'der']} id={`p${i}`} aria-label={`Página ${i}. ${nombre}`} data-i={i}>
-  {p.tipo === 'tapa' && <Tapa c={c} nivel="h1" />}
+  {p.tipo === 'tapa' && <Tapa c={c} />}
   {p.tipo === 'imagen' && <Figura f={p.figura} />}
   {p.tipo === 'ficha' && (
     <div class="cuerpo">

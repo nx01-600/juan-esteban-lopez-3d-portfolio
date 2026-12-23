@@ -1,4 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base titulo="Página no encontrada | Juan Esteban López" descripcion="Esta página no existe."><main style="padding:15vh 8vw"><h1>Esta hoja no está</h1><p style="margin-top:1rem"><a href="/#cuadernitos">Volver a los cuadernitos</a></p></main></Base>
+<Base titulo="Página no encontrada | Juan Esteban López" descripcion="Esta página no existe.">
+  <main>
+    <h1>Esta hoja no está en el cuaderno</h1>
+    <a class="boton claro" href="/">Volver al estudio</a>
+  </main>
+</Base>
+<style>
+  main { min-height: 100svh; display: grid; align-content: end; justify-items: start; gap: 2rem; padding: clamp(1.5rem, 6vw, 5rem); font-family: var(--titular); }
+  h1 { font-size: clamp(3rem, 9vw, 8.5rem); font-weight: 700; line-height: .9; letter-spacing: -.03em; max-width: 11ch; }
+</style>

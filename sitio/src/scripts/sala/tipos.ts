@@ -3,6 +3,7 @@ export interface DatosCuaderno {
   slug: string;
   titulo: string;
   detalle: string;
+  resumen: string;
   categoria: 'universidad' | 'unoauno';
   /** Tapa, páginas y contratapa, en orden. */
   hojas: string[];

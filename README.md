@@ -21,10 +21,19 @@ Requiere Node 22.12 o superior.
 | Nombre, presentación, contacto, CV | `sitio/src/data/persona.ts` (el CV se activa al poner la ruta del PDF en `cv`) |
 | Páginas de un cuaderno en 3D | `sitio/public/cuadernos/<slug>/`: `p01.webp`..., `tapa.webp`, `contratapa.webp` (1600 x 1920) y `zonas.json` |
 | Textos y páginas de la versión plana | `sitio/src/data/<slug>.ts` |
-| Notas del pizarrón y espacio de la foto | `sitio/src/scripts/sala/notas.ts` |
+| Notas del pizarrón, espacio de la foto y placas de la librería | `sitio/src/scripts/sala/notas.ts` |
+| Lomos de los 12 cuadernos en 3D | `herramientas/lomos/lomos.html`; se captura como `lomos.png` a 2592 x 1920 y se vuelve a hornear |
+| Colores, letra y botones de la interfaz | variables y clases al inicio de `sitio/src/styles/global.css` |
+| Palabras que aparecen en los bordes | `BORDES` en `principal.ts` y `.borde` en `index.astro` |
 | Encuadres de cámara | `sitio/src/scripts/sala/camara.ts` |
 
 El número de páginas de `src/data/<slug>.ts` y el de `public/cuadernos/<slug>/` deben coincidir. El orden de `cuadernitos.ts` es el de `cuaderno_01` a `cuaderno_12` en el modelo.
+
+## Diseño
+
+- Una sola letra para la interfaz: El Messiri (OFL). El contenido de los cuadernos conserva Archivo e IBM Plex Mono.
+- Penumbra (`--noche`), blanco y un solo color (`--arcilla`). El terracota de la librería es exclusivo de los 12 cuadernos: los libros de relleno son de tela lisa, sin título.
+- La interfaz deja libre el centro: título abajo a la izquierda, acción abajo a la derecha, destinos en los bordes.
 
 ## Volver a hornear la sala
 

@@ -3,17 +3,20 @@ import type { persona as Persona } from '../../data/persona';
 
 type Datos = typeof Persona;
 interface Enlace { x: number; y: number; w: number; h: number; href: string }
-interface Nota { x: number; y: number; w: number; h: number; giro: number; fondo: string; tinta: string; dibujar: (p: Pluma) => void }
+interface Nota { x: number; y: number; w: number; h: number; fondo: string; dibujar: (p: Pluma) => void }
 
 const PX = 2600; // pixeles por metro
+const [NOCHE, ARCILLA, BRASA, HUMO] = ['#17100C', '#A34A29', '#F4A07C', '#D8CBC1'];
+let letra = 'sans-serif';
 
 class Pluma {
   enlaces: Enlace[] = [];
-  y = 0;
-  constructor(readonly c: CanvasRenderingContext2D, readonly w: number, readonly h: number, private letra: string, private mono: string, readonly m: number) { this.y = m; }
-  texto(t: string, tam: number, { peso = 400, color = '#2F2E2B', mono = false, alto = 1.25, href = '' } = {}) {
+  y: number;
+  constructor(readonly c: CanvasRenderingContext2D, readonly w: number, readonly h: number, readonly m: number) { this.y = m; }
+  /** Escribe con salto de línea y baja el cursor. */
+  texto(t: string, tam: number, { peso = 600, color = '#fff', alto = 1.2, href = '' } = {}) {
     const c = this.c;
-    c.font = `${peso} ${tam}px ${mono ? this.mono : this.letra}`;
+    c.font = `${peso} ${tam}px ${letra}`;
     c.fillStyle = color;
     c.textBaseline = 'top';
     let linea = '';
@@ -22,96 +25,145 @@ class Pluma {
       const n = linea ? `${linea} ${p}` : p;
       if (c.measureText(n).width > this.w - 2 * this.m && linea) { lineas.push(linea); linea = p; } else linea = n;
     }
-    lineas.push(linea);
-    for (const l of lineas) {
+    for (const l of [...lineas, linea]) {
       c.fillText(l, this.m, this.y);
       if (href) {
         const w = c.measureText(l).width;
-        c.fillRect(this.m, this.y + tam * 1.06, w, Math.max(2, tam * 0.05));
-        this.enlaces.push({ x: (this.m - 14) / this.w, y: (this.y - 12) / this.h, w: (w + 28) / this.w, h: (tam + 30) / this.h, href });
+        c.fillRect(this.m, this.y + tam * 1.12, w, Math.max(3, tam * 0.045));
+        this.enlaces.push({ x: (this.m - 16) / this.w, y: (this.y - 14) / this.h, w: (w + 32) / this.w, h: (tam * 1.2 + 28) / this.h, href });
       }
       this.y += tam * alto;
     }
   }
 }
 
-/** Notas del pizarrón, dibujadas con los mismos datos de la página. */
-export async function crearNotas(d: Datos) {
-  const css = getComputedStyle(document.documentElement);
-  const letra = css.getPropertyValue('--letra') || 'sans-serif';
-  const mono = css.getPropertyValue('--mono') || 'monospace';
-  await Promise.all([`700 40px ${letra}`, `400 40px ${letra}`, `400 40px ${mono}`].map((f) => document.fonts.load(f).catch(() => null)));
+const plano = (l: HTMLCanvasElement) => {
+  const t = new CanvasTexture(l);
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+};
 
-  const T = '#9A4A2C';
+/** Sombra suave, como la de una tarjeta apenas separada del tablero. */
+function sombraSuave() {
+  const l = document.createElement('canvas');
+  l.width = l.height = 256;
+  const c = l.getContext('2d')!;
+  c.filter = 'blur(13px)';
+  c.fillStyle = '#0d0705';
+  c.fillRect(30, 30, 196, 196);
+  return new MeshBasicMaterial({ map: new CanvasTexture(l), transparent: true, opacity: 0.62, depthWrite: false, toneMapped: false });
+}
+
+function iman() {
+  const l = document.createElement('canvas');
+  l.width = l.height = 64;
+  const c = l.getContext('2d')!;
+  const g = c.createRadialGradient(24, 20, 2, 32, 32, 32);
+  g.addColorStop(0, '#f6d9b0');
+  g.addColorStop(0.35, '#b98a55');
+  g.addColorStop(1, '#4c301a');
+  c.fillStyle = g;
+  c.fillRect(0, 0, 64, 64);
+  return new MeshBasicMaterial({ map: plano(l), toneMapped: false });
+}
+
+export async function crearNotas(d: Datos) {
+  letra = getComputedStyle(document.documentElement).getPropertyValue('--titular') || letra;
+  await Promise.all([700, 600].map((p) => document.fonts.load(`${p} 40px ${letra}`).catch(() => null)));
+
   const notas: Nota[] = [
-    { x: 0.44, y: 1.625, w: 0.44, h: 0.31, giro: 0.012, fondo: '#FAF7F2', tinta: T, dibujar: (p) => {
-      p.texto(d.nombre, 132, { peso: 800, color: T, alto: 1.02 });
-      p.y += 22;
-      p.texto(d.oficio, 54, { peso: 600 });
-      p.y += 18;
-      p.texto(d.presentacion, 49, { alto: 1.36 });
+    { x: 0.445, y: 1.6, w: 0.47, h: 0.37, fondo: NOCHE, dibujar: (p) => {
+      p.texto(d.nombre, 186, { peso: 700, alto: 0.94 });
+      p.y += 34;
+      p.texto(d.presentacion, 57, { alto: 1.32, color: HUMO });
     } },
-    { x: 0.83, y: 1.61, w: 0.24, h: 0.3, giro: -0.03, fondo: '#FFFFFF', tinta: '#2F2E2B', dibujar: (p) => {
-      p.c.fillStyle = '#D9CFC0';
-      p.c.fillRect(p.m, p.m, p.w - 2 * p.m, p.h * 0.72);
-      p.y = p.h * 0.4;
+    { x: 0.845, y: 1.6, w: 0.27, h: 0.37, fondo: '#FFFFFF', dibujar: (p) => {
+      // Espacio de la foto: mientras llega, sus iniciales
+      const m = 34;
+      p.c.fillStyle = ARCILLA;
+      p.c.fillRect(m, m, p.w - 2 * m, p.h - 2 * m - 104);
+      p.c.font = `700 330px ${letra}`;
+      p.c.fillStyle = '#fff';
+      p.c.textAlign = 'center';
+      p.c.textBaseline = 'middle';
+      p.c.fillText('JE', p.w / 2, (p.h - 104) / 2 + 26);
       p.c.textAlign = 'left';
-      p.texto('Foto pendiente', 36, { mono: true, color: '#5F5A52' });
-      p.y = p.h * 0.84;
-      p.texto(d.ciudad, 38, { peso: 500 });
+      p.y = p.h - 108;
+      p.texto(d.ciudad, 54, { peso: 700, color: NOCHE });
     } },
-    { x: 0.4, y: 1.195, w: 0.36, h: 0.36, giro: -0.016, fondo: '#CF8E6E', tinta: '#2F2E2B', dibujar: (p) => {
-      p.texto('Contacto', 92, { peso: 700, color: '#2B1810' });
+    { x: 0.445, y: 1.18, w: 0.47, h: 0.4, fondo: ARCILLA, dibujar: (p) => {
+      p.texto('Contacto', 128, { peso: 700, alto: 1.12 });
       p.y += 26;
       for (const v of d.vias) {
-        p.texto(v.nombre, 36, { mono: true, color: '#4A2413' });
-        p.texto(v.texto, 60, { peso: 600, color: '#2B1810', href: v.href, alto: 1.75 });
+        const y = p.y;
+        p.texto(v.nombre, 44, { color: '#FFD9C7' });
+        p.y = y + 50;
+        p.texto(v.texto, 82, { peso: 700, href: v.href });
+        p.y = y + 178;
       }
     } },
-    { x: 0.8, y: 1.24, w: 0.32, h: 0.27, giro: 0.022, fondo: '#EEE3CF', tinta: '#2F2E2B', dibujar: (p) => {
-      p.texto('Lo que hago', 80, { peso: 700, color: T });
-      p.y += 18;
-      for (const h of d.hace) p.texto(h, 43, { alto: 1.55 });
+    { x: 0.845, y: 1.235, w: 0.27, h: 0.29, fondo: '#F7F2EC', dibujar: (p) => {
+      p.texto('Lo que hago', 92, { peso: 700, color: ARCILLA, alto: 1.2 });
+      p.y += 12;
+      for (const h of d.hace) p.texto(h, 50, { alto: 1.24, color: NOCHE, peso: 700 });
     } },
-    { x: 0.79, y: 1.025, w: 0.26, h: 0.1, giro: -0.012, fondo: T, tinta: '#FAF7F2', dibujar: (p) => {
-      p.texto('Hoja de vida', 60, { peso: 700, color: '#FAF7F2', href: d.cv ?? '' });
-      p.y += 14;
-      p.texto(d.cv ? 'Abrir el PDF' : 'Disponible pronto', 34, { mono: true, color: '#F1D9CC' });
+    { x: 0.845, y: 1.03, w: 0.27, h: 0.1, fondo: NOCHE, dibujar: (p) => {
+      p.y = 50;
+      p.texto('Hoja de vida', 84, { peso: 700, href: d.cv ?? '', alto: 1.1 });
+      p.texto(d.cv ? 'Abrir el PDF' : 'Muy pronto', 48, { color: BRASA });
     } },
   ];
 
   const grupo = new Group();
-  for (const [i, n] of notas.entries()) {
+  const [sombra, metal] = [sombraSuave(), iman()];
+  for (const n of notas) {
     const l = document.createElement('canvas');
     l.width = Math.round(n.w * PX);
     l.height = Math.round(n.h * PX);
     const c = l.getContext('2d')!;
     c.fillStyle = n.fondo;
     c.fillRect(0, 0, l.width, l.height);
-    const p = new Pluma(c, l.width, l.height, letra, mono, 56);
+    const p = new Pluma(c, l.width, l.height, 62);
     n.dibujar(p);
-    // La luz de la sala cae desde arriba: se imita con un velo cálido
+    // La luz de la sala cae desde arriba
     const luz = c.createLinearGradient(0, 0, 0, l.height);
-    luz.addColorStop(0, 'rgb(60 38 22 / .06)');
-    luz.addColorStop(1, 'rgb(60 38 22 / .2)');
+    luz.addColorStop(0, 'rgb(255 214 176 / .1)');
+    luz.addColorStop(1, 'rgb(30 16 8 / .16)');
     c.fillStyle = luz;
     c.fillRect(0, 0, l.width, l.height);
-    const t = new CanvasTexture(l);
-    t.colorSpace = SRGBColorSpace;
-    t.anisotropy = 8;
-    const m = new Mesh(new PlaneGeometry(n.w, n.h), new MeshBasicMaterial({ map: t, toneMapped: false }));
-    m.position.set(n.x, n.y, 0.042 + i * 0.0012);
-    m.rotation.z = n.giro;
+    const m = new Mesh(new PlaneGeometry(n.w, n.h), new MeshBasicMaterial({ map: plano(l), toneMapped: false }));
+    m.position.set(n.x, n.y, 0.044);
     m.userData.enlaces = p.enlaces;
-    const s = new Mesh(new PlaneGeometry(n.w + 0.012, n.h + 0.012), new MeshBasicMaterial({ color: '#1a120c', transparent: true, opacity: 0.28, depthWrite: false }));
-    s.position.set(n.x + 0.004, n.y - 0.006, 0.0415 + i * 0.0012);
-    s.rotation.z = n.giro;
-    s.userData.sombra = true;
-    const iman = new Mesh(new CircleGeometry(0.0095, 24), new MeshBasicMaterial({ color: '#1d1a18', toneMapped: false }));
-    iman.position.set(n.x, n.y + n.h / 2 - 0.013, 0.0425 + i * 0.0012);
-    grupo.add(s, m, iman);
+    const s = new Mesh(new PlaneGeometry(n.w * 1.26, n.h * 1.26), sombra);
+    s.position.set(n.x + 0.003, n.y - 0.012, 0.0415);
+    const i = new Mesh(new CircleGeometry(0.0085, 32), metal);
+    i.position.set(n.x + n.w / 2 - 0.02, n.y + n.h / 2 - 0.02, 0.046);
+    grupo.add(s, m, i);
   }
   return grupo;
+}
+
+/** Placas de la librería, en el canto de cada repisa. */
+export function crearRotulos() {
+  const g = new Group();
+  for (const [t, y, z] of [['Universidad', 1.531, 1.735], ['UNO A UNO', 1.131, 1.8725]] as const) {
+    const l = document.createElement('canvas');
+    [l.width, l.height] = [1024, 176];
+    const c = l.getContext('2d')!;
+    c.fillStyle = '#120D0A';
+    c.fillRect(0, 0, l.width, l.height);
+    c.fillStyle = '#fff';
+    c.font = `700 128px ${letra}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(t, 512, 100);
+    const m = new Mesh(new PlaneGeometry(0.16, 0.0275), new MeshBasicMaterial({ map: plano(l), toneMapped: false }));
+    m.position.set(1.926, y, z);
+    m.rotation.y = -Math.PI / 2;
+    g.add(m);
+  }
+  return g;
 }
 
 /** Enlace bajo un punto (u, v) de una nota, si lo hay. */

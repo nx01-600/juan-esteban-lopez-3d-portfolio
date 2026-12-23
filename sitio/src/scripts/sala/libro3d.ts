@@ -8,7 +8,7 @@ import type { DatosCuaderno } from './tipos';
 
 const CARTON = 0.0022;
 const PISO = CARTON + 0.0002; // las hojas nacen encima del cartón, no dentro
-const LOMO = 0.014; // grosor de todas las hojas juntas
+const LOMO = 0.0226; // grosor de todas las hojas juntas
 const limitar = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 const blanco = new DataTexture(new Uint8Array([250, 247, 242, 255]), 1, 1);

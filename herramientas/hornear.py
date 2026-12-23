@@ -82,6 +82,67 @@ for n in ("utiles", "rollos", "cuadernos"):
 quitar_sueltos("papeles_pizarron", lambda c: c.x < 1.02)
 bpy.data.objects.remove(D["cuadernos"]) if not D["cuadernos"].data.polygons else None
 
+# ---------- 1b. Librería: los libros de relleno son fondo; los cuadernos, protagonistas
+AQUI = os.path.dirname(os.path.abspath(__file__))
+TELAS = ("#26221F", "#3A322C", "#524740", "#6E6156", "#8B7D70", "#1D2022")  # sin terracota: ese color es solo de los cuadernos
+
+
+def lineal(h):
+    f = lambda v: v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+    return tuple(f(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)) + (1,)
+
+
+for i, h in enumerate(TELAS):
+    m = bpy.data.materials[f"tela_{i}"]
+    e = next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+    for l in list(e.links):
+        m.node_tree.links.remove(l)
+    e.default_value = lineal(h)
+
+GRUESO, PASO = 0.027, 0.0278
+bpy.context.view_layer.update()
+UNIVERSIDAD, UNOAUNO = [D[f"cuaderno_{i:02d}"] for i in range(1, 9)], [D[f"cuaderno_{i:02d}"] for i in range(9, 13)]
+ventanas = []
+for grupo in (UNIVERSIDAD, UNOAUNO):
+    fila = sorted(grupo, key=lambda o: -sum(p.y for p in caja(o)) / 2)
+    medio = sum(sum(p.y for p in caja(o)) / 2 for o in fila) / len(fila)
+    for k, o in enumerate(fila):
+        a, b = caja(o)
+        y = medio + ((len(fila) - 1) / 2 - k) * PASO
+        c = Vector((0, (a.y + b.y) / 2, 0))
+        o.matrix_world = Matrix.Translation((0, y, 0)) @ Matrix.Diagonal((1, GRUESO / (b.y - a.y), 1, 1)) @ Matrix.Translation(-c) @ o.matrix_world
+    bpy.context.view_layer.update()
+    ancho = len(fila) * PASO / 2 + 0.055  # aire a los lados
+    ventanas.append((medio - ancho, medio + ancho, caja(fila[0])[0].z))
+quitados = 0
+for o in [o for o in S.objects if o.name.startswith("libro_")]:
+    a, b = caja(o)
+    if a.x > 1.8 and any(a.y < y1 and b.y > y0 and abs(a.z - z) < 0.12 for y0, y1, z in ventanas):
+        D.remove(o)
+        quitados += 1
+        continue
+    tela = next((i for i, s in enumerate(o.material_slots) if s.material and s.material.name.startswith("tela_")), None)
+    for s in o.material_slots:  # lomo liso: sin título, se lee como relleno
+        if s.material and s.material.name == "lomos_tela":
+            s.material = o.material_slots[tela].material if tela is not None else bpy.data.materials["tela_1"]
+D.remove(D["rotulos"])  # los rótulos los dibuja la web con su propia letra
+log("libros de relleno quitados", quitados)
+
+im = bpy.data.images.load(os.path.join(AQUI, "lomos", "lomos.png"))
+m = bpy.data.materials["lomos_cuadernos"]
+next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").image = im
+for i, o in enumerate(UNIVERSIDAD + UNOAUNO):
+    o.data = o.data.copy()
+    me, w = o.data, o.matrix_world
+    k = next(j for j, s in enumerate(o.material_slots) if s.material.name == "lomos_cuadernos")
+    caras = [p for p in me.polygons if p.material_index == k]
+    vs = [w @ me.vertices[v].co for p in caras for v in p.vertices]
+    y0, y1, z0, z1 = min(v.y for v in vs), max(v.y for v in vs), min(v.z for v in vs), max(v.z for v in vs)
+    for p in caras:
+        for l in p.loop_indices:
+            v = w @ me.vertices[me.loops[l].vertex_index].co
+            me.uv_layers[0].data[l].uv = ((i + (y1 - v.y) / (y1 - y0)) / 12, (v.z - z0) / (z1 - z0))
+
 # ---------- 2. Materiales que no se hornean bien tal cual
 for m in bpy.data.materials:
     if not m.node_tree:
@@ -120,9 +181,9 @@ hojas = separar(D["ph_planta"], {"ph_potted_plant_01_leaves"}, "hojas")
 
 SALA = {"piso", "cielo_raso", "muro_fondo", "muro_derecho", "muro_entrada", "muro_ventanal", "puerta", "tapete", "ventanal", "persiana",
         "mueble_bajo", "planera", "repisa_alta", "panel_repisas", "libreria", "repisa_1", "repisa_2", "repisa_3", "riel", "escritorio",
-        "luz_libreria", "luz_repisa", "rotulos", "cuadros"}
+        "luz_libreria", "luz_repisa", "cuadros"}
 PESO = {"cielo_raso": 0.35, "muro_entrada": 0.4, "muro_ventanal": 0.7, "piso": 0.8, "libreria": 1.8, "repisa_1": 1.6, "repisa_2": 1.8, "repisa_3": 1.8,
-        "rotulos": 5, "mueble_bajo": 1.4, "escritorio": 1.3, "papeles_pizarron": 4.5, "pizarron": 1.5, "computador": 2, "tapete": 1.1,
+        "mueble_bajo": 1.4, "escritorio": 1.3, "papeles_pizarron": 4.5, "pizarron": 1.5, "computador": 2, "tapete": 1.1,
         "maqueta_casa_blanco": 1.6, "maqueta_casa_madera": 1.6, "ph_lampara": 1.6}
 grupos = {"sala": [], "libros": [], "objetos": [], "gundam": [], "exterior": [D["exterior"]], "hojas": [hojas]}
 aparte = set(cuadernos) | set(metales) | {vidrio, hojas, D["exterior"]}

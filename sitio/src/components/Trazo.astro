@@ -1,0 +1,6 @@
+---
+interface Props { hacia: 'der' | 'izq' | 'arriba' | 'abajo' | 'cerrar' }
+const { hacia } = Astro.props;
+const d = { der: 'M2 12h20M14 4l8 8-8 8', izq: 'M22 12H2M10 4l-8 8 8 8', arriba: 'M12 22V2M4 10l8-8 8 8', abajo: 'M12 2v20M4 14l8 8 8-8', cerrar: 'M4 4l16 16M20 4L4 20' }[hacia];
+---
+<svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>

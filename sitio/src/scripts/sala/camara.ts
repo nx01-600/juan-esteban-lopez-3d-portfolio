@@ -1,7 +1,7 @@
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { animar } from './animar';
 
-export type Estacion = 'entrada' | 'escritorio' | 'lectura' | 'libreria' | 'pizarron';
+export type Estacion = 'entrada' | 'escritorio' | 'lectura' | 'libreria' | 'pizarron' | 'contacto';
 interface Toma { pos: Vector3; mira: Vector3; fov: number; giro: number; alza: number; libre: number }
 
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z);
@@ -17,21 +17,25 @@ export function toma(e: Estacion, aspecto: number, lado: -1 | 0 | 1): Toma {
   const vertical = aspecto < 0.85;
   switch (e) {
     case 'entrada':
-      return { pos: v(0.3, 1.55, 3.88), mira: vertical ? v(-0.2, 1.1, 0.9) : v(0.1, 1.2, 0.6), fov: vertical ? 66 : Math.min(66, campo(1.9, 1.05, 1, aspecto)), giro: 7, alza: 3, libre: 38 };
+      return { pos: v(0.3, 1.55, 3.88), mira: vertical ? v(-0.2, 1.1, 0.9) : v(0.1, 1.2, 0.6), fov: vertical ? 66 : Math.min(66, campo(1.9, 1.05, 1, aspecto)), giro: 7, alza: 4, libre: 38 };
     case 'escritorio':
-      return { pos: v(-0.5, 1.46, 3.02), mira: v(-0.5, 0.83, 1.98), fov: vertical ? 56 : Math.min(60, campo(1.16, 0.65, 1, aspecto)), giro: 6, alza: 3, libre: 45 };
+      // El cuaderno queda a la derecha del centro y arriba: abajo a la izquierda va su título
+      return { pos: v(vertical ? -0.5 : -0.66, 1.5, 2.98), mira: vertical ? v(-0.5, 0.8, 2.02) : v(-0.68, 0.81, 1.96), fov: vertical ? 56 : Math.min(60, campo(1.16, 0.65, 1, aspecto)), giro: 5, alza: 5, libre: 45 };
     case 'lectura': {
       const ancho = vertical ? 0.225 : 0.45;
-      const alto = vertical ? 0.27 : 0.31;
+      const alto = vertical ? 0.29 : 0.338; // deja sitio a la regla de abajo
       const fov = 34;
       const d = Math.max(alto, ancho / aspecto) / (2 * Math.tan(grados(fov / 2)));
-      const mira = LUGAR.clone().add(v(vertical ? lado * 0.1 : 0, 0.012, 0));
+      const mira = LUGAR.clone().add(v(vertical ? lado * 0.1 : 0, 0.012, vertical ? 0.004 : 0.0125));
       return { pos: mira.clone().add(v(0, Math.cos(grados(15)), Math.sin(grados(15))).multiplyScalar(d)), mira, fov, giro: 1.2, alza: 0.8, libre: 0 };
     }
     case 'libreria':
-      return { pos: v(0.78, 1.45, 1.95), mira: vertical ? v(2.09, 1.47, 1.79) : v(2.09, 1.47, 1.8), fov: vertical ? 40 : Math.min(60, campo(1.28, 0.72, 1, aspecto)), giro: 6, alza: 4, libre: 14 };
+      return { pos: v(0.78, 1.45, 1.95), mira: vertical ? v(2.09, 1.47, 1.79) : v(2.09, 1.425, 1.6), fov: vertical ? 40 : Math.min(60, campo(1.16, 0.655, 1, aspecto)), giro: 6, alza: 4, libre: 14 };
     case 'pizarron':
       return { pos: v(vertical ? 0.45 : 0.98, 1.42, 1.85), mira: v(vertical ? 0.45 : 0.98, vertical ? 1.3 : 1.4, 0), fov: vertical ? 40 : campo(1, 0.56, 1, aspecto), giro: 4, alza: 2.5, libre: 14 };
+    case 'contacto':
+      if (vertical) return toma('pizarron', aspecto, lado);
+      return { pos: v(0.57, 1.19, 1.02), mira: v(0.57, 1.183, 0), fov: campo(0.84, 0.465, 1, aspecto), giro: 3, alza: 2, libre: 10 };
   }
 }
 
