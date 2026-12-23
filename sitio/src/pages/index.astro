@@ -206,7 +206,9 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
 
   .en-sala .lista, .datos { position: fixed; background: var(--noche); color: #fff; visibility: hidden; }
   .lista h2, .datos h2 { font-weight: 700; letter-spacing: -.015em; }
-  .asa, .gesto { display: none; }
+  .asa { display: none; }
+  .gesto { position: fixed; z-index: 1; left: 50%; bottom: 5.6rem; width: max-content; max-width: 88vw; padding: .75rem 1.1rem .6rem; font-size: 1.05rem; font-weight: 600; text-align: center; background: var(--noche); opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
+  html.gestos:not(.con-libro):is([data-estacion='libreria'], [data-estacion='pizarron']) .gesto { opacity: 1; transform: translate(-50%, 0); }
   .panel .cuerpo { display: contents; }
   .vias { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.2rem; margin: 1.3rem 0; }
   .vias span { display: block; font-size: .95rem; font-weight: 600; color: var(--brasa); }
@@ -240,6 +242,29 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
     .borde.abajo { inset: 3.1rem auto auto 0; height: auto; flex-direction: row-reverse; padding: .8rem 1rem .8rem var(--lado); }
     html.sala-lista:is([data-estacion='entrada'], [data-estacion='escritorio']) :is(.borde.arriba, .borde.derecha), html.sala-lista[data-estacion='libreria'] .borde.izquierda, html.sala-lista[data-estacion='pizarron'] .borde.abajo { opacity: 1; visibility: visible; pointer-events: auto; }
   }
+  @media (pointer: coarse) {
+    /* Comfortable targets without changing how small links look */
+    .en-sala :is(header a, .pie .enlace, .cerrar) { position: relative; }
+    .en-sala :is(header a, .pie .enlace, .cerrar)::after { content: ''; position: absolute; inset: -.75rem -.55rem; }
+    html[data-estacion='pizarron'] .velo { background: linear-gradient(rgb(12 8 6 / .9) 7%, transparent 21%), linear-gradient(transparent 82%, rgb(12 8 6 / .88) 97%); }
+  }
+  @media (max-height: 500px) and (min-width: 560px) {
+    /* Phone held sideways */
+    .en-sala header { padding-block: .8rem; }
+    .rotulo { padding-bottom: 3.1rem; }
+    .rotulo h1 { font-size: 1.8rem; }
+    .rotulo p { font-size: 1rem; line-height: 1.28; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .pie { bottom: .8rem; }
+    .vistas { top: 5.3rem; width: min(41vw, 50vh); }
+    .borde.izquierda, .borde.abajo { top: 2.5rem; }
+    .lectura { padding-bottom: .2rem; }
+    .lectura h2 { font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #regla { height: 26px; }
+    #regla button { height: 26px; padding-bottom: 9px; font-size: .92rem; background-size: 1.5px 18px; }
+    #regla button:hover, #regla button[aria-current] { background-size: 1.5px 26px; }
+    #regla::before { height: 6px; }
+    .gesto { bottom: 1rem; }
+  }
   @media (max-width: 800px) {
     .en-sala header { padding-block: 1rem; }
     .en-sala header { gap: .8rem; }
@@ -248,15 +273,16 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
     .en-sala header nav .enlace { font-size: 1.02rem; }
     .en-sala header nav [data-ir='pizarron'] { display: none; }
     .rotulo > div { max-width: none; }
+    @media (max-height: 720px) { .rotulo h1 { font-size: 2rem; } }
     .rotulo { display: block; padding-bottom: 4rem; }
     .rotulo .boton { margin: 1.1rem 0 0; }
     html:is([data-estacion='libreria'], [data-estacion='pizarron']) .pie { visibility: hidden !important; }
     /* Library: the tapped notebook shows its photo and title in a card at the bottom */
-    html[data-estacion='libreria'] { --foto: 38vw; --ficha: max(12.2rem, calc(var(--foto) * 1.1 + 2.2rem)); }
+    html[data-estacion='libreria'] { --foto: min(38vw, 190px); --ficha: max(12.2rem, calc(var(--foto) * 1.1 + 2.2rem)); }
     html.sala-lista[data-estacion='libreria'] .rotulo { z-index: 2; inset: auto 0 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; height: var(--ficha); padding: 1.1rem var(--lado) 1rem calc(var(--lado) + var(--foto) + 1rem); background: var(--noche); transform: translateY(102%); visibility: hidden; transition: transform .36s cubic-bezier(.32, .72, 0, 1), visibility .36s; }
     html[data-estacion='libreria'] .rotulo h1 { font-size: 1.4rem; line-height: 1.04; }
     html[data-estacion='libreria'] .rotulo p { margin-top: .35rem; font-size: .98rem; line-height: 1.28; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-    html[data-estacion='libreria'] .rotulo .boton { margin: auto 0 0; }
+    html[data-estacion='libreria'] .rotulo .boton { margin: auto 0 0; padding-inline: 1.1rem; white-space: nowrap; }
     html.sala-lista[data-estacion='libreria'] .vistas { z-index: 3; top: auto; bottom: calc(var(--ficha) - 1.1rem - var(--foto) * 1.1); width: var(--foto); aspect-ratio: 1 / 1.1; transform: translateY(calc(var(--ficha) * 1.02)); visibility: hidden; transition: transform .36s cubic-bezier(.32, .72, 0, 1), visibility .36s; }
     .vistas img { box-shadow: none; }
     html.sala-lista.con-libro[data-estacion='libreria'] :is(.rotulo, .vistas) { transform: none; visibility: visible; }
@@ -274,8 +300,6 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
     .panel .asa::after { content: ''; width: .62rem; height: .62rem; margin-right: .3rem; border: solid; border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); transition: transform .3s var(--sale); }
     .panel.abierto .asa::after { transform: translateY(-3px) rotate(225deg); }
     .panel .cuerpo { display: block; max-height: 58dvh; overflow: auto; overscroll-behavior: contain; padding: .7rem var(--lado) 1.8rem; }
-    .gesto { display: block; position: fixed; z-index: 1; left: 50%; bottom: 5.6rem; width: max-content; max-width: 88vw; padding: .75rem 1.1rem .6rem; font-size: 1.05rem; font-weight: 600; text-align: center; background: var(--noche); opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
-    html.gestos:is([data-estacion='libreria'], [data-estacion='pizarron']) .gesto { opacity: 1; transform: translate(-50%, 0); }
     .lista h2, .datos h2 { font-size: 2rem; margin-bottom: .4rem; }
     .lista div + div { margin-top: 1.5rem; }
     .en-sala .lista .cuerpo button { width: 100%; min-height: 46px; padding-top: .3rem; font-size: 1.2rem; font-weight: 600; text-align: left; color: var(--humo); }

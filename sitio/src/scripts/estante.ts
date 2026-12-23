@@ -21,6 +21,18 @@ for (const e of document.querySelectorAll<HTMLElement>('.estante')) {
     });
   });
 
+  // Phone: the notebook in front decides the backdrop
+  const fila = e.querySelector<HTMLElement>('.libros')!;
+  const alFrente = () => {
+    if (ancho.matches) return;
+    const fin = fila.scrollLeft >= fila.scrollWidth - fila.clientWidth - 4;
+    const paso = libros[1].offsetLeft - libros[0].offsetLeft;
+    const i = fin ? libros.length - 1 : Math.round(fila.scrollLeft / paso);
+    if (!libros[i].classList.contains('activo')) abrir(i);
+  };
+  fila.addEventListener('scroll', alFrente, { passive: true });
+  alFrente();
+
   new IntersectionObserver(([v], o) => {
     if (!v.isIntersecting) return;
     o.disconnect();

@@ -22,31 +22,31 @@ const pared = (x: number, y: number, d = 1.85): Pick<Toma, 'ext' | 'riel'> => {
   return { ext: [g(x - 0.08), g(1.88 - x), g(2.02 - y), g(y - 0.72)], riel: { d, de: 0.45, a: 1.1 } };
 };
 
-/** `lado`: page being viewed on portrait screens (-1 left, 1 right, 0 both). */
-export function toma(e: Estacion, aspecto: number, lado: -1 | 0 | 1): Toma {
+/** `lado`: page being viewed on portrait screens (-1 left, 1 right, 0 both). `bajo`: a phone held sideways, where the interface takes a larger share of the height. */
+export function toma(e: Estacion, aspecto: number, lado: -1 | 0 | 1, bajo = false): Toma {
   const vertical = aspecto < 0.85;
   switch (e) {
     case 'entrada':
       return { pos: v(0.3, 1.55, 3.88), mira: vertical ? v(-0.2, 1.1, 0.9) : v(0.1, 1.2, 0.6), fov: vertical ? 66 : Math.min(66, campo(1.9, 1.05, 1, aspecto)), giro: 7, alza: 4, libre: 38, ext: [75, 65, 45, 45] };
     case 'escritorio':
       // The notebook sits right of center and high: its title goes at the bottom left
-      return { pos: v(vertical ? -0.5 : -0.66, 1.5, 2.98), mira: vertical ? v(-0.5, 0.8, 2.02) : v(-0.68, 0.81, 1.96), fov: vertical ? 56 : Math.min(60, campo(1.16, 0.65, 1, aspecto)), giro: 5, alza: 5, libre: 45, ext: [65, 65, 55, 50] };
+      return { pos: v(vertical ? -0.5 : -0.66, 1.5, 2.98), mira: vertical ? v(-0.5, aspecto > 0.5 && aspecto < 0.7 ? 0.62 : 0.76, 2.02) : v(-0.68, 0.81, 1.96), fov: vertical ? 56 : Math.min(60, campo(1.16, 0.65, 1, aspecto)), giro: 5, alza: 5, libre: 45, ext: [65, 65, 55, 50] };
     case 'lectura': {
       const ancho = vertical ? 0.225 : 0.45;
-      const alto = vertical ? 0.29 : 0.338; // leaves room for the ruler below
+      const alto = vertical ? 0.29 : bajo ? 0.4 : 0.338; // leaves room for the ruler below
       const fov = 34;
       const d = Math.max(alto, ancho / aspecto) / (2 * Math.tan(grados(fov / 2)));
-      const mira = LUGAR.clone().add(v(vertical ? lado * 0.1 : 0, 0.012, vertical ? 0.004 : 0.0125));
+      const mira = LUGAR.clone().add(v(vertical ? lado * 0.1 : 0, 0.012, vertical ? 0.022 : bajo ? 0.034 : 0.0125));
       return { pos: mira.clone().add(v(0, Math.cos(grados(15)), Math.sin(grados(15))).multiplyScalar(d)), mira, fov, giro: 1.2, alza: 0.8, libre: 0 };
     }
     case 'libreria':
-      return { pos: v(0.78, 1.45, 1.95), mira: vertical ? v(2.09, 1.39, 1.79) : v(2.09, 1.425, 1.6), fov: vertical ? campo(0.5, 1.1, 1.32, aspecto) : Math.min(60, campo(1.16, 0.655, 1, aspecto)), giro: 6, alza: 4, libre: 14, ext: [38, 36, 42, 46] };
+      return { pos: v(0.78, 1.45, 1.95), mira: vertical ? v(2.09, 1.39, 1.79) : v(2.09, 1.425, 1.6), fov: vertical ? campo(0.5, 1.1, 1.32, aspecto) : Math.min(60, campo(1.16, bajo ? 0.72 : 0.655, 1, aspecto)), giro: 6, alza: 4, libre: 14, ext: [38, 36, 42, 46] };
     case 'pizarron':
       if (vertical) return { pos: v(0.585, 1.42, 1.85), mira: v(0.585, 1.37, 0), fov: campo(0.84, 1.1, 1.85, aspecto), giro: 4, alza: 2.5, libre: 14, ...pared(0.585, 1.37) };
-      return { pos: v(0.98, 1.42, 1.85), mira: v(0.98, 1.4, 0), fov: campo(1, 0.56, 1, aspecto), giro: 4, alza: 2.5, libre: 14, ...pared(0.98, 1.4) };
+      return { pos: v(0.98, 1.42, 1.85), mira: v(0.98, 1.4, 0), fov: campo(1, bajo ? 0.66 : 0.56, 1, aspecto), giro: 4, alza: 2.5, libre: 14, ...pared(0.98, 1.4) };
     case 'contacto':
       if (vertical) return { pos: v(0.45, 1.3, 1.85), mira: v(0.45, 1.16, 0), fov: campo(0.53, 0.6, 1.85, aspecto), giro: 3, alza: 2, libre: 10, ...pared(0.45, 1.16) };
-      return { pos: v(0.56, 1.21, 1.02), mira: v(0.56, 1.198, 0), fov: campo(0.94, 0.53, 1, aspecto), giro: 3, alza: 2, libre: 10 };
+      return { pos: v(0.56, 1.21, 1.02), mira: v(0.56, 1.198, 0), fov: campo(0.94, bajo ? 0.6 : 0.53, 1, aspecto), giro: 3, alza: 2, libre: 10 };
   }
 }
 
@@ -66,10 +66,12 @@ export class Camara {
   tocando = false;
   private viaje = 0;
   viajando = false;
+  private bajo = false;
 
   medir(w: number, h: number) {
     this.lente.aspect = w / h;
-    if (!this.viajando) this.act = toma(this.estacion, this.lente.aspect, this.lado);
+    this.bajo = w > h && h < 500;
+    if (!this.viajando) this.act = toma(this.estacion, this.lente.aspect, this.lado, this.bajo);
   }
 
   async ir(e: Estacion, dura = 1.9) {
@@ -77,7 +79,7 @@ export class Camara {
     if (this.tactil) this.fijar();
     const a = this.act;
     this.estacion = e;
-    const b = toma(e, this.lente.aspect, this.lado);
+    const b = toma(e, this.lente.aspect, this.lado, this.bajo);
     const d = a.pos.distanceTo(b.pos);
     const medio = a.pos.clone().lerp(b.pos, 0.5).add(v(0, Math.min(0.14, d * 0.07), 0));
     this.viajando = true;

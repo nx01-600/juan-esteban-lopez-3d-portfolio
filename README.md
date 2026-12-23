@@ -17,6 +17,7 @@ An architect's studio you can walk through in the browser. Every project is a no
 - **Paper that bends.** Each sheet is a curved surface that keeps its length as it turns, lags near the spine and twists from the corner you drag. The math has no Three.js dependency and is covered by tests.
 - **Draws only when needed.** Nothing renders while nothing moves.
 - **Trimmed for the web.** Faces that no camera can see are removed. First load is about 6 MB on desktop and 3.5 MB on phones.
+- **Made for touch too.** One finger moves the view, two fingers zoom where you pinch, and a tap on a spine previews the project before opening it.
 - **A full version without 3D** at `/plana/`. It is also the automatic fallback when WebGL is missing. Reduced motion is respected in both.
 
 Built with Astro, Three.js, TypeScript, Blender and Python.

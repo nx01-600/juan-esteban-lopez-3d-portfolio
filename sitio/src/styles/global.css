@@ -46,3 +46,4 @@ h1, h2, h3 { line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
 .mono { font-family: var(--mono); }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } @view-transition { navigation: none; } }
+@media (max-width: 600px) { #visor .barra { gap: .6rem; } #visor .barra p { font-size: 1.05rem; } }

@@ -145,7 +145,10 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
     .hola .boton { justify-self: start; }
     /* Phone: notebooks facing front, to swipe through */
     .estante { display: block; min-height: 0; padding-bottom: 2.6rem; }
-    .fondos, .fichas, .tabla { display: none; }
+    .fichas, .tabla { display: none; }
+    /* The photo of the notebook in front fills the section, as on desktop */
+    .fondos { inset: 0; }
+    .fondos::after { background: linear-gradient(var(--noche), rgb(18 13 10 / .5) 24%, rgb(18 13 10 / .5) 56%, rgb(18 13 10 / .88) 78%, var(--noche)); }
     .libros { display: flex; gap: 1.3rem; margin: 0; padding: .6rem var(--lado) 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--lado); perspective: none; scrollbar-width: none; }
     .libros li, .libros li.activo ~ li { flex: 0 0 min(74vw, 340px); width: auto; height: auto; transform: none; scroll-snap-align: start; }
     .libros a { position: static; display: block; }
@@ -156,7 +159,8 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
     .movil strong { display: block; font-size: 1.65rem; font-weight: 700; line-height: 1.05; letter-spacing: -.015em; text-wrap: balance; }
     .movil span { display: block; margin-top: .45rem; font-size: 1.05rem; font-weight: 600; line-height: 1.38; color: var(--humo); }
   }
-  @media (max-width: 520px) { .plana header nav a[href='#cuadernitos'] { display: none; } }
+  @media (max-width: 520px) { .plana header nav a[href='#cuadernitos'] { display: none; } .plana header a { white-space: nowrap; } .plana header .marca { font-size: 1.2rem; } .plana header nav .enlace { font-size: 1.02rem; } }
+  @media (pointer: coarse) { .plana header a { position: relative; } .plana header a::after { content: ''; position: absolute; inset: -.75rem -.5rem; } }
 
   .contacto { display: grid; grid-template-columns: 7fr 4fr; gap: clamp(2rem, 5vw, 5rem); margin-top: clamp(4rem, 11vh, 7.5rem); padding: clamp(3.5rem, 10vh, 7rem) var(--lado) 1.6rem; background: var(--arcilla); }
   .contacto h2 { font-size: clamp(3.6rem, 11vw, 10.4rem); font-weight: 700; line-height: .84; letter-spacing: -.035em; }
