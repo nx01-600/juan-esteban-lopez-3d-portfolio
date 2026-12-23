@@ -379,10 +379,12 @@ function ir(e: Estacion, dura?: number) {
 }
 /** Título grande de abajo: lo que está en la mesa, o lo que se señala en la repisa. */
 let rotulado = '';
+const vistas = [...document.querySelectorAll('.vistas img')];
 function rotular() {
   const enRepisa = cam.estacion === 'libreria';
   const c = enRepisa ? cuadernos[senalado] : libro?.datos;
   const [t, d] = c ? [c.titulo, enRepisa ? `${c.detalle}. ${c.resumen}` : c.resumen] : ['Doce proyectos', 'Acerca el mouse a un lomo para ver de qué trata y haz clic para llevarlo a la mesa.'];
+  vistas.forEach((v, i) => v.classList.toggle('activo', enRepisa && i === senalado));
   if (t === rotulado) return;
   rotulado = t;
   const r = $('.rotulo');

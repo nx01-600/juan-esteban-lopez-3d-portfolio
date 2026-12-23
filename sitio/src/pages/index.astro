@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Trazo from '../components/Trazo.astro';
 import { cuadernitos, ETAPAS, type Etapa } from '../data/cuadernitos';
@@ -27,6 +28,7 @@ const datos: DatosCuaderno[] = cuadernitos.map((c) => {
     }),
   };
 });
+const portadas = cuadernitos.map((c) => c.contenido!.paginas.find((p) => p.tipo === 'imagen')!.figura.src);
 const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', nombre: 'UNO A UNO' }];
 ---
 <Base titulo="Juan Esteban López | Portafolio de arquitectura" descripcion="Portafolio de arquitectura de Juan Esteban López: un estudio en 3D con un cuaderno por proyecto, de la primera idea a la entrega final." clase="en-sala" imagen="/sala/afiche.webp">
@@ -53,6 +55,10 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
   <button type="button" class="borde derecha" data-ir="libreria"><span>Librería</span><Trazo hacia="der" /></button>
   <button type="button" class="borde izquierda" data-ir="escritorio"><Trazo hacia="izq" /><span>Escritorio</span></button>
   <button type="button" class="borde abajo" data-ir="escritorio"><span>Escritorio</span><Trazo hacia="abajo" /></button>
+
+  <div class="vistas" aria-hidden="true">
+    {portadas.map((src) => <Image src={src} alt="" width={960} quality={76} loading="lazy" />)}
+  </div>
 
   <section class="rotulo" aria-live="polite">
     <div><h1 id="rotulo-t"></h1><p id="rotulo-d"></p></div>
@@ -163,6 +169,13 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
   html[data-estacion='libreria'] .rotulo .boton { display: none; }
   @media (prefers-reduced-motion: no-preference) { .rotulo.cambia h1, .rotulo.cambia p { animation: entra .5s var(--sale); } /* en la repisa el título cambia seguido: sin animación */ html[data-estacion='libreria'] .rotulo.cambia :is(h1, p) { animation: none; } @keyframes entra { from { transform: translateY(.5em); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(-20% 0 -20% 0); } } }
 
+  /* Vista del proyecto señalado en la repisa. Con display: none las fotos no se descargan hasta llegar a la librería */
+  .vistas { display: none; position: fixed; left: var(--lado); top: 12.5vh; width: min(41vw, 66vh); aspect-ratio: 3 / 2; pointer-events: none; }
+  html.sala-lista[data-estacion='libreria'] .vistas { display: block; }
+  html[data-borde='izquierda'] .vistas { visibility: hidden; }
+  .vistas img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; box-shadow: 0 18px 50px rgb(0 0 0 / .6); transition: opacity .16s ease; }
+  .vistas .activo { opacity: 1; }
+
   .pie { position: fixed; left: var(--lado); right: var(--lado); bottom: 1.15rem; display: flex; justify-content: space-between; transition: opacity .4s, visibility .4s; }
   .pie .enlace { font-size: .98rem; }
   html:not(.sala-lista) .pie, html:is([data-estacion='lectura'], [data-borde='abajo']) .pie { opacity: 0; visibility: hidden; }
@@ -225,6 +238,7 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
     .en-sala header nav { gap: 1.1rem; }
     .en-sala header nav .enlace { font-size: 1.02rem; }
     .en-sala header nav [data-ir='pizarron'] { display: none; }
+    html.sala-lista[data-estacion='libreria'] .vistas { display: none; }
     .rotulo > div { max-width: none; }
     .rotulo { display: block; padding-bottom: 4rem; }
     .rotulo .boton { margin: 1.1rem 0 0; }
