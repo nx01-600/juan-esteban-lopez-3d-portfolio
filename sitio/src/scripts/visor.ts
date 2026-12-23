@@ -47,6 +47,7 @@ export function ampliar(src: string, alt: string, titulo: string) {
   menos.disabled = true;
   mas.disabled = false;
   visor.showModal();
+  lienzo.focus(); // si no, el navegador marca el botón "más" al abrir
 }
 
 let agarre: { x: number; y: number } | null = null;

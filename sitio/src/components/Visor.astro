@@ -1,7 +1,7 @@
 ---
 /* Imagen ampliada. La lógica está en scripts/visor.ts */
 ---
-<dialog id="visor" aria-label="Imagen ampliada" autofocus>
+<dialog id="visor" aria-label="Imagen ampliada">
   <div class="barra">
     <p></p>
     <div class="zoom">
@@ -10,5 +10,5 @@
     </div>
     <button type="button" class="enlace" data-cerrar>Cerrar</button>
   </div>
-  <div class="lienzo"><img alt="" draggable="false" /></div>
+  <div class="lienzo" tabindex="-1"><img alt="" draggable="false" /></div>
 </dialog>
