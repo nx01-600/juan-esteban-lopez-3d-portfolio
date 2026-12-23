@@ -6,7 +6,7 @@ export const persona = {
   ciudad: 'Pereira, Colombia',
   hace: ['Diseño arquitectónico', 'Modelado 3D', 'Elaboración y ambientación de planos', 'Diagramación de láminas', 'Análisis urbano', 'Maquetería'],
   vias: [
-    { nombre: 'Correo', texto: 'juan8.lopez@ucp.edu.co', href: 'mailto:juan8.lopez@ucp.edu.co' },
+    { nombre: 'Correo', texto: 'juaneslopez05@gmail.com', href: 'mailto:juaneslopez05@gmail.com' },
     { nombre: 'WhatsApp', texto: '315 720 2037', href: 'https://wa.me/573157202037' },
     { nombre: 'Instagram', texto: '@j.el05', href: 'https://www.instagram.com/j.el05/' },
     { nombre: 'UNO A UNO', texto: '@unoauno.design', href: 'https://www.instagram.com/unoauno.design/' },
@@ -14,5 +14,5 @@ export const persona = {
   /** Portrait photo (4:5) in public/, e.g. '/juan-esteban.webp'. Until it exists, its space is reserved. */
   foto: null as string | null,
   /** Path to the résumé PDF once there is a publishable version, e.g. '/cv.pdf'. */
-  cv: null as string | null,
+  cv: '/hoja-de-vida.pdf' as string | null,
 };

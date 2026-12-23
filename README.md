@@ -62,6 +62,12 @@ SOLO="notas" blender -b --factory-startup --disable-autoexec sala.blend -P herra
 python herramientas/preparar_texturas.py horno sitio/public/sala
 ```
 
+If only the text of a paper changes, Blender is not needed. Copy the current `herramientas/notas/*.png` to a folder, run `capturar.mjs`, then:
+
+```bash
+python herramientas/actualizar_notas.py <folder with the previous PNGs> sitio/public/sala contacto cv
+```
+
 Position, rotation and curl of each paper live in `herramientas/notas/notas.json`. The portrait slot is a placeholder drawn in `capturar.mjs` (`.copia`).
 
 ## Re-bake the room

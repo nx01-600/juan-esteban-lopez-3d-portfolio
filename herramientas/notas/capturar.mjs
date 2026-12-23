@@ -16,7 +16,7 @@ const cuerpo = {
   foto: `<div class="copia"></div><p>${d.ciudad}</p>`,
   contacto: `<h2>Contacto</h2><ul>${d.vias.map(via).join('')}</ul>`,
   hago: `<h2>Lo que hago</h2><ul>${d.hace.map((h) => `<li>${h}</li>`).join('')}</ul>`,
-  cv: `<i></i><h2>${d.cv ? `<a data-href="${d.cv}">Hoja de vida</a>` : 'Hoja de vida'}</h2><p>${d.cv ? 'Abrir el PDF' : 'Muy pronto'}</p>`,
+  cv: `<i></i><h2>${d.cv ? `<a data-href="${d.cv}">Hoja de vida</a>` : 'Hoja de vida'}</h2><p>${d.cv ? `<a data-href="${d.cv}">Abrir el PDF</a>` : 'Muy pronto'}</p>`,
 };
 const html = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&display=block">
 <svg width="0" height="0" style="position:absolute"><filter id="tinta" x="-2%" y="-2%" width="104%" height="104%">

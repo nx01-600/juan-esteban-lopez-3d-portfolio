@@ -72,6 +72,7 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
         <h3>Lo que hago</h3>
         <p>{persona.hace.join(', ')}.</p>
         <p>{persona.ciudad}.</p>
+        {persona.cv && <p><a href={persona.cv}>Hoja de vida (PDF)</a></p>}
       </div>
       <p class="credito">Diseño y desarrollo web: Nicolás Carreño Tascón</p>
     </section>
