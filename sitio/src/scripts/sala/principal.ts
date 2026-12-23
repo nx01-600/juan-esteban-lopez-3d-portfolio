@@ -525,6 +525,7 @@ lienzo.addEventListener('pointercancel', soltar);
 function clic(e: PointerEvent) {
   if (ocupado || cam.viajando) return;
   apuntar(e.clientX, e.clientY);
+  if (e.pointerType === 'mouse' && senalado >= 0) { elegir(senalado); return; } // siempre el que muestra la etiqueta
   const t = tocarLibro();
   if (cam.estacion === 'lectura') {
     if (!t || !libro) { escritorio(); return; }
