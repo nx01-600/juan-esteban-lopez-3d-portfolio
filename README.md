@@ -1,69 +1,86 @@
-# Portafolio de Juan Esteban López: la sala 3D
+# Juan Esteban López: a 3D architecture portfolio
 
-Un estudio de arquitectura en 3D con un cuaderno por proyecto. La página plana queda como respaldo en `/plana/`.
+An architect's studio you can walk through in the browser. Every project is a notebook: pick it from the library, it flies to the desk, and you turn its pages by dragging the paper.
 
-## Verlo
+**Live site:** https://juan-esteban-lopez-portafolio.vercel.app (in Spanish)
+
+![The desk, with a closed notebook on the glass top](docs/desk.jpg)
+
+| | |
+|---|---|
+| ![An open notebook showing form studies](docs/notebook.jpg) | ![The library, previewing the hovered project](docs/library.jpg) |
+| ![The board with printed papers](docs/board.jpg) | ![The non-3D version, with a shelf of cloth-bound books](docs/flat.jpg) |
+
+## How it works
+
+- **Baked light.** The room is modeled in Blender. Cycles bakes light and color into texture atlases, so the browser shows path-traced lighting at the cost of a plain texture.
+- **Paper that bends.** Each sheet is a curved surface that keeps its length as it turns, lags near the spine and twists from the corner you drag. The math has no Three.js dependency and is covered by tests.
+- **Draws only when needed.** Nothing renders while nothing moves.
+- **Trimmed for the web.** Faces that no camera can see are removed. First load is about 6 MB on desktop and 3.5 MB on phones.
+- **A full version without 3D** at `/plana/`. It is also the automatic fallback when WebGL is missing. Reduced motion is respected in both.
+
+Built with Astro, Three.js, TypeScript, Blender and Python.
+
+## Run it
+
+Requires Node 22.12 or later.
 
 ```bash
 cd sitio
 npm ci --ignore-scripts
-npm run dev      # desarrollo
-npm run build && npm run preview
-npm test         # matemática de la hoja y del libro
+npm run dev                        # development
+npm run build && npm run preview   # production build
+npm test                           # sheet and book math
 ```
 
-Requiere Node 22.12 o superior.
+Every push to `main` deploys the site.
 
-## Cambiar el contenido
+## Edit the content
 
-| Qué | Dónde |
+Site content and code identifiers are in Spanish; comments and docs are in English.
+
+| What | Where |
 |---|---|
-| Nombre, presentación, contacto, CV | `sitio/src/data/persona.ts` (el CV se activa al poner la ruta del PDF en `cv`) |
-| Páginas de un cuaderno en 3D | `sitio/public/cuadernos/<slug>/`: `p01.webp`..., `tapa.webp`, `contratapa.webp` (1600 x 1920) y `zonas.json` |
-| Textos y páginas de la versión plana | `sitio/src/data/<slug>.ts` |
-| Foto de Juan Esteban en la versión sin 3D | `foto` en `persona.ts` (vertical 4:5, archivo en `sitio/public/`) |
-| Papeles del pizarrón 3D: posición, giro y comba | `herramientas/notas/notas.json`; diseño en `herramientas/notas/capturar.mjs`. Ver "Cambiar los papeles" |
-| Placas de la librería | `crearRotulos` en `sitio/src/scripts/sala/notas.ts` |
-| Libros de la versión sin 3D | `sitio/src/pages/plana.astro` y `sitio/src/scripts/estante.ts`; imágenes en `sitio/public/estante/`, generadas por `herramientas/acabados.py` |
-| Lomos de los 12 cuadernos en 3D | `herramientas/lomos/lomos.html`; se captura como `lomos.png` a 2592 x 1920, se corre `acabados.py` y se vuelve a hornear |
-| Colores, letra y botones de la interfaz | variables y clases al inicio de `sitio/src/styles/global.css` |
-| Palabras que aparecen en los bordes | `BORDES` en `principal.ts` y `.borde` en `index.astro` |
-| Encuadres de cámara | `sitio/src/scripts/sala/camara.ts` |
+| Name, introduction, contact, skills | `sitio/src/data/persona.ts` |
+| Portrait | Put a 4:5 image in `sitio/public/` and set its path in `foto`, in `persona.ts` |
+| Résumé | Put the PDF in `sitio/public/` and set its path in `cv`, in `persona.ts` |
+| Text and pages of a project, non-3D version | `sitio/src/data/<slug>.ts` |
+| Pages of a 3D notebook | `sitio/public/cuadernos/<slug>/`: `p01.webp`..., `tapa.webp`, `contratapa.webp` (1600 x 1920) and `zonas.json` (zoomable areas) |
+| Library plaques | `crearRotulos` in `sitio/src/scripts/sala/notas.ts` |
+| Colors, type and buttons | Top of `sitio/src/styles/global.css` |
+| Camera shots | `sitio/src/scripts/sala/camara.ts` |
 
-El número de páginas de `src/data/<slug>.ts` y el de `public/cuadernos/<slug>/` deben coincidir. El orden de `cuadernitos.ts` es el de `cuaderno_01` a `cuaderno_12` en el modelo.
+The page count in `src/data/<slug>.ts` must match `public/cuadernos/<slug>/`. The order in `cuadernitos.ts` matches `cuaderno_01` to `cuaderno_12` in the Blender model.
 
-## Diseño
+### Update the papers on the 3D board
 
-- Una sola letra para la interfaz: El Messiri (OFL). El contenido de los cuadernos conserva Archivo e IBM Plex Mono.
-- Penumbra (`--noche`), blanco y un solo color (`--arcilla`). El terracota de la librería es exclusivo de los 12 cuadernos: los libros de relleno son de tela lisa, sin título.
-- La interfaz deja libre el centro: título abajo a la izquierda, acción abajo a la derecha, destinos en los bordes.
-
-## Cambiar los papeles del pizarrón
-
-Los textos salen de `persona.ts`, pero están impresos en la textura horneada: si cambian la presentación, el contacto, el CV o la foto, hay que repetir estos pasos para que la sala los muestre. La versión sin 3D se actualiza sola.
+The board papers are **printed into the baked texture**. After changing the introduction, contact details, résumé or portrait, the non-3D version updates by itself, but the board needs these steps:
 
 ```bash
-node herramientas/notas/capturar.mjs <ruta de playwright-core>   # imprime los papeles y las zonas de los enlaces
+node herramientas/notas/capturar.mjs <path to playwright-core>
 SOLO="notas" blender -b --factory-startup --disable-autoexec sala.blend -P herramientas/hornear.py -- horno 1 320
 python herramientas/preparar_texturas.py horno sitio/public/sala
 ```
 
-El recuadro de la foto en el pizarrón es un marcador dibujado en `capturar.mjs` (`.copia`): ahí va la imagen cuando exista.
+Position, rotation and curl of each paper live in `herramientas/notas/notas.json`. The portrait slot is a placeholder drawn in `capturar.mjs` (`.copia`).
 
-## Volver a hornear la sala
+## Re-bake the room
 
-Hace falta cuando cambia el modelo de Blender. Tarda unos 10 minutos en una RTX 5070 Ti portátil y no modifica el `.blend`.
+Needed when the Blender model changes. The `.blend` file is not in this repository. It takes about 10 minutes on a laptop RTX 5070 Ti and never modifies the source file.
 
 ```bash
 blender -b --factory-startup --disable-autoexec sala.blend -P herramientas/hornear.py -- horno 1 384
 python herramientas/preparar_texturas.py horno sitio/public/sala
 ```
 
-Prueba rápida: `-- horno_prueba 0.25 16`. Para repetir solo algunos atlas: variable `SOLO="objetos gundam"`. Con `SOLO="nada"` solo se exporta el modelo.
+- Quick test: `-- horno_prueba 0.25 16`.
+- Only some atlases: `SOLO="objetos gundam"`. `SOLO="nada"` exports the model without baking.
+- Notebook spines: edit `herramientas/lomos/lomos.html`, capture it as `lomos.png` at 2592 x 1920, run `acabados.py` and bake again.
+- `hornear.py` deletes the faces no shot can see. If the cameras in `camara.ts` change, update `EST` in that script, or gaps may show.
 
-`hornear.py` despeja la mesa y la mitad izquierda del pizarrón, y borra las caras que ninguna toma ve. Si cambian las cámaras de `camara.ts`, hay que actualizar `EST` en ese script; si no, pueden verse huecos.
+## Credits and rights
 
-## Licencias
-
-Figuras Gundam: CC BY-NC 4.0 (sin uso comercial), con crédito en el botón Créditos. Personajes de Bandai / Sunrise. Para quitarlas: borrar `gundam` de `GRUPOS` en `principal.ts`, su zona de clic y su crédito en `index.astro`.
-Materiales, planta y lámpara de brazo: Poly Haven, CC0.
+- Architecture projects, drawings, photos and room model: **Juan Esteban López**. All rights reserved.
+- Design and web development: [Nicolás Carreño Tascón](https://github.com/nx01-600).
+- Figures: "ASW-G-01 Gundam Bael" by 兰草茶 (@mostima0521) and "ASW-G-08 Gundam Barbatos 4th form" by みそ太郎 (@nama_140), on Sketchfab, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), simplified for the web. Characters by Bandai / Sunrise. Non-commercial use only. To remove them, delete `gundam` from `GRUPOS` in `principal.ts`, plus their click area and their credit in `index.astro`.
+- Plant, arm lamp and materials: Poly Haven, CC0. Typefaces: El Messiri, Archivo and IBM Plex Mono, OFL.

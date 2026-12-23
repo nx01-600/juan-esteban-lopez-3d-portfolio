@@ -1,5 +1,5 @@
-"""Texturas de acabado: fibra de papel, tela de encuadernar, y los lomos y tapas ya con tela.
-Uso: python acabados.py   (escribe en herramientas/acabados y sitio/public/estante)"""
+"""Finish textures: paper fiber, book cloth, and the spines and covers with cloth applied.
+Usage: python acabados.py   (writes to herramientas/acabados and sitio/public/estante)"""
 import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -13,7 +13,7 @@ ORDEN = ["museo", "mirador", "eje-san-mateo", "vivienda-colectiva", "restaurante
 
 
 def nube(n, radio):
-    """Ruido suave que se repite sin costura."""
+    """Smooth noise that tiles seamlessly."""
     f = np.fft.fft2(R.standard_normal((n, n)))
     k = np.hypot(*np.meshgrid(np.fft.fftfreq(n), np.fft.fftfreq(n)))
     g = np.fft.ifft2(f * np.exp(-(k * radio * 2.2) ** 2)).real
@@ -21,7 +21,7 @@ def nube(n, radio):
 
 
 def papel(n=2048):
-    """Pulpa de algodón: nubes de densidad, grano fino y fibras sueltas."""
+    """Cotton pulp: density clouds, fine grain and loose fibers."""
     fibras = Image.new("L", (n, n), 128)
     d = ImageDraw.Draw(fibras)
     for _ in range(5200):
@@ -37,7 +37,7 @@ def papel(n=2048):
 
 
 def tela(alto, ancho, hilo=5.0):
-    """Tejido plano: trama y urdimbre alternadas, con hilos de grosor irregular."""
+    """Plain weave: alternating warp and weft, with threads of uneven thickness."""
     y, x = np.mgrid[0:alto, 0:ancho].astype(float)
     x += 1.1 * np.sin(y / 61) + .7 * np.sin(y / 23 + 1)
     y += 1.1 * np.sin(x / 57)
@@ -54,14 +54,14 @@ def con_tela(im, hilo, fuerza):
     t = tela(a.shape[0], a.shape[1], hilo)
     t = (t - t.mean()) / t.std()
     manchas = np.asarray(Image.fromarray(((nube(512, 40) * 20) + 128).clip(0, 255).astype(np.uint8)).resize((a.shape[1], a.shape[0])), float) / 128 - 1
-    # La tinta clara queda encima de la tela: conserva menos trama
+    # Light ink sits on top of the cloth, so it keeps less weave
     claro = np.clip((a.min(-1) - .55) / .3, 0, 1)
     f = 1 + (t * fuerza + manchas * .16) * (1 - .6 * claro)
     return np.clip(a * f[..., None], 0, 1)
 
 
 def bordes(a, lomo):
-    """Canto gastado y volumen: el lomo es redondeado, la tapa tiene la bisagra hundida."""
+    """Worn edges and volume: the spine is rounded, the cover has a sunken hinge."""
     h, w, _ = a.shape
     x, y = np.linspace(0, 1, w)[None, :], np.linspace(0, 1, h)[:, None]
     if lomo:

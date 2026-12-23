@@ -1,6 +1,6 @@
-"""Prueba de encuadres sobre la sala recibida. No guarda cambios en el .blend.
-Uso: blender -b --factory-startup --disable-autoexec sala.blend -P probar_camaras.py -- <paginas> <salida> [vista ...]
-<paginas>: carpeta con p03.webp y p04.webp."""
+"""Camera framing test on the source room. Does not save changes to the .blend.
+Usage: blender -b --factory-startup --disable-autoexec sala.blend -P probar_camaras.py -- <pages> <output> [view ...]
+<pages>: folder with p03.webp and p04.webp."""
 import bpy, sys, os, math
 from mathutils import Vector, Matrix
 
@@ -16,7 +16,7 @@ def caja(o):
     return Vector(map(min, zip(*p))), Vector(map(max, zip(*p)))
 
 
-# Mesa despejada: se oculta lo suelto que esté en el extremo del cuaderno
+# Clear desk: hides loose items at the notebook end
 for nombre in ("utiles", "rollos", "cuadernos"):
     o = D[nombre]
     bpy.ops.object.select_all(action="DESELECT")
@@ -32,7 +32,7 @@ for nombre in ("utiles", "rollos", "cuadernos"):
 
 
 def hoja(nombre, imagen, lado):
-    """Media página abierta, 20 x 24 cm, con la curva del papel hacia el lomo."""
+    """Half an open spread, 20 x 24 cm, with the paper curving into the spine."""
     n, vs, fs, uv = 24, [], [], []
     for i in range(n + 1):
         u = i / n
@@ -67,7 +67,7 @@ def hoja(nombre, imagen, lado):
 hoja("prueba_izq", "p03.webp", -1)
 hoja("prueba_der", "p04.webp", 1)
 
-# Pila de vistos: dos cuadernos acostados, portada arriba
+# Viewed pile: two notebooks lying flat, cover up
 z = MESA
 for nombre, giro in (("cuaderno_03", 0.06), ("cuaderno_10", -0.05)):
     o = D[nombre].copy()
@@ -95,7 +95,7 @@ cam = D.new("cam_prueba", bpy.data.cameras.new("cam_prueba"))
 cam.data.clip_start = 0.02
 S.collection.objects.link(cam)
 S.camera = cam
-VISTAS = {  # posición, objetivo, lente
+VISTAS = {  # position, target, lens
     "1_entrada": ((0.30, -3.88, 1.55), (0.10, -0.6, 1.20), 19),
     "2_escritorio": ((-0.50, -3.02, 1.46), (-0.50, -1.95, 0.92), 32),
     "3_lectura": ((-0.52, -2.50, 1.36), (-0.52, -2.11, 0.76), 35),
@@ -110,4 +110,4 @@ for n, (p, q, f) in VISTAS.items():
     cam.data.lens = f
     S.render.filepath = os.path.join(SAL, n + ".jpg")
     bpy.ops.render.render(write_still=True)
-    print("LISTA", n, flush=True)
+    print("DONE", n, flush=True)

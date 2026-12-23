@@ -1,6 +1,6 @@
 import { LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, Texture, type WebGLRenderer } from 'three';
 
-/** Carga y suelta las páginas según se acercan o se alejan. La imagen se decodifica fuera del hilo principal. */
+/** Loads and releases pages as they get closer or farther. Images are decoded off the main thread. */
 export class Paginas {
   private cache = new Map<string, Promise<Texture | null>>();
   constructor(private render: WebGLRenderer, private ancho: number) {}
@@ -29,7 +29,7 @@ export class Paginas {
     return t;
   }
 
-  /** Libera todo lo que no esté en `vigentes`. */
+  /** Releases everything not in `vigentes`. */
   soltar(vigentes: Set<string>) {
     for (const [url, p] of this.cache) {
       if (vigentes.has(url)) continue;

@@ -7,8 +7,8 @@ import type { Paginas } from './texturas';
 import type { DatosCuaderno } from './tipos';
 
 const CARTON = 0.0022;
-const PISO = CARTON + 0.0002; // las hojas nacen encima del cartón, no dentro
-const LOMO = 0.0226; // grosor de todas las hojas juntas
+const PISO = CARTON + 0.0002; // sheets start on top of the board, not inside it
+const LOMO = 0.0226; // thickness of all sheets together
 const limitar = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 const blanco = new DataTexture(new Uint8Array([250, 247, 242, 255]), 1, 1);
@@ -29,7 +29,7 @@ const canto = rayado();
 
 const material = (side: Side = FrontSide, vertexColors = false) => new MeshStandardMaterial({ map: blanco, roughness: 0.92, side, vertexColors, toneMapped: false });
 
-/** Una hoja: dos caras que comparten posición y normales. */
+/** A sheet: two faces sharing positions and normals. */
 class Hoja {
   readonly caras: [Mesh<BufferGeometry, MeshStandardMaterial>, Mesh<BufferGeometry, MeshStandardMaterial>];
   private pos = new BufferAttribute(new Float32Array((COLUMNAS + 1) * (FILAS + 1) * 3), 3);
@@ -46,7 +46,7 @@ class Hoja {
       for (let i = 0; i <= COLUMNAS; i++) {
         uvA.push(i / COLUMNAS, 1 - j / FILAS);
         uvB.push(1 - i / COLUMNAS, 1 - j / FILAS);
-        const s = 1 - 0.62 * Math.exp(-(i / COLUMNAS) * ANCHO / 0.011); // penumbra del lomo
+        const s = 1 - 0.62 * Math.exp(-(i / COLUMNAS) * ANCHO / 0.011); // spine shadow
         tono.push(s, s, s);
         if (i < COLUMNAS && j < FILAS) {
           const a = j * C + i;
@@ -88,7 +88,7 @@ class Hoja {
   }
 }
 
-/** Canto del bloque de hojas quietas de un lado. */
+/** Edge of the block of resting sheets on one side. */
 class Bloque {
   readonly malla: Mesh<BufferGeometry, MeshStandardMaterial>;
   private linea = new Float32Array(2 * (COLUMNAS + 1));
@@ -146,10 +146,10 @@ function tapaRigida(borde: Color): Mesh<BoxGeometry, MeshStandardMaterial[]> {
 
 export interface Toque { hoja: number; u: number; v: number; punto: Intersection['point'] }
 
-/** Cuaderno que se abre y se hojea. El origen es el lomo, sobre la mesa. */
+/** Notebook that opens and flips. The origin is the spine, on the desk. */
 export class Libro {
   readonly grupo = new Group();
-  /** Pliegos: 0 es la tapa cerrada, `ultimo` la contratapa. */
+  /** Spreads: 0 is the closed cover, `ultimo` the back cover. */
   readonly ultimo: number;
   avance = 0;
   torsion = 0;
@@ -172,7 +172,7 @@ export class Libro {
     this.pintar();
   }
 
-  /** Índices visibles en un pliego: [izquierda, derecha]. */
+  /** Visible indices in a spread: [left, right]. */
   pliego(p = Math.round(this.avance)): [number | null, number | null] {
     return [p > 0 ? 2 * p - 1 : null, p < this.ultimo ? 2 * p : null];
   }
@@ -186,7 +186,7 @@ export class Libro {
     const [t0, t1] = [limitar(a), limitar(a - (L - 1))];
     this.poner(this.tapas[0], t0, alto + CARTON / 2, CARTON / 2);
     this.poner(this.tapas[1], t1, CARTON / 2, alto + CARTON / 2);
-    // El lomo se acuesta al abrir y se levanta al cerrar por cualquiera de los dos lados
+    // The spine lies down when opening and stands up when closing from either side
     const abierto = Math.min(t0, 1 - t1);
     const lado = a < L / 2 ? -1 : 1;
     this.lomo.rotation.z = (Math.PI / 2) * (1 - abierto);
@@ -241,7 +241,7 @@ export class Libro {
     this.paginas.soltar(vigentes);
   }
 
-  /** Espera a que las páginas de un pliego estén listas. */
+  /** Waits until the pages of a spread are ready. */
   async listo(p: number) {
     await Promise.all(this.pliego(p).filter((i) => i !== null).map((i) => this.paginas.pedir(this.datos.hojas[i as number])));
   }

@@ -1,5 +1,5 @@
-"""Qué coordenadas y capas UV usa cada material: decide qué se puede unir antes de hornear.
-Uso: blender -b --factory-startup --disable-autoexec sala.blend -P inspeccionar_materiales.py"""
+"""Which coordinates and UV layers each material uses: decides what can be joined before baking.
+Usage: blender -b --factory-startup --disable-autoexec sala.blend -P inspeccionar_materiales.py"""
 import bpy
 
 for m in bpy.data.materials:
@@ -23,7 +23,7 @@ for m in bpy.data.materials:
         elif n.type in {"EMISSION", "BSDF_GLASS", "BSDF_TRANSPARENT", "MIX_SHADER"}:
             d.append(n.type)
     print("MAT", m.name, "|", " ".join(d))
-print("--- capas UV")
+print("--- UV layers")
 vistos = {}
 for o in bpy.context.scene.objects:
     if o.type == "MESH":
@@ -31,4 +31,4 @@ for o in bpy.context.scene.objects:
         vistos.setdefault(k, []).append(o.name)
 for k, v in vistos.items():
     print(k, len(v), v[:6])
-print("MODIFICADORES", {(o.name, x.type) for o in bpy.context.scene.objects if o.type == "MESH" for x in o.modifiers if not o.name.startswith("libro_")})
+print("MODIFIERS", {(o.name, x.type) for o in bpy.context.scene.objects if o.type == "MESH" for x in o.modifiers if not o.name.startswith("libro_")})

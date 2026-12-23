@@ -1,5 +1,5 @@
-"""Pasa lo horneado a lo que carga la web: WebP en dos tamaños, máscara de hojas, reflejos y afiche.
-Uso: python preparar_texturas.py <horno> <sitio/public/sala>"""
+"""Turns the bake into what the site loads: WebP in two sizes, leaf mask, reflections and poster.
+Usage: python preparar_texturas.py <horno> <sitio/public/sala>"""
 import os, shutil, sys
 import numpy as np
 from PIL import Image
@@ -25,7 +25,7 @@ shutil.copy(os.path.join(HORNO, "sala.glb"), SAL)
 
 
 def leer_hdr(ruta):
-    """Radiance RGBE con compresión por líneas, como lo escribe Blender."""
+    """Radiance RGBE with scanline compression, as Blender writes it."""
     b = open(ruta, "rb").read()
     fin = b.index(b"\n\n") + 2
     eol = b.index(b"\n", fin)

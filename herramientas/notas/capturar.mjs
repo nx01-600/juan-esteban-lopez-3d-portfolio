@@ -1,12 +1,12 @@
-// Imprime los papeles del pizarrón: notas.json + persona.ts -> notas/*.png, y las zonas de los enlaces para la web.
-// Uso: node capturar.mjs <ruta de playwright-core>   (usa el Chrome instalado)
+// Prints the board papers: notas.json + persona.ts -> notas/*.png, plus the link zones for the site.
+// Usage: node capturar.mjs <path to playwright-core>   (uses the installed Chrome)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { persona as d } from '../../sitio/src/data/persona.ts';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const { chromium } = await import(pathToFileURL(join(process.argv[2], 'index.mjs')).href);
-const PX = 4000; // pixeles por metro
+const PX = 4000; // pixels per meter
 const papeles = JSON.parse(readFileSync(join(AQUI, 'notas.json'), 'utf8'));
 delete papeles._;
 const papel = `data:image/png;base64,${readFileSync(join(AQUI, '..', 'acabados', 'papel.png')).toString('base64')}`;
@@ -20,7 +20,7 @@ const cuerpo = {
 };
 const html = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&display=block">
 <svg width="0" height="0" style="position:absolute"><filter id="tinta" x="-2%" y="-2%" width="104%" height="104%">
-  <!-- La tinta se corre un poco en la fibra y no cubre parejo -->
+  <!-- Ink bleeds a little into the fiber and does not cover evenly -->
   <feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" seed="4" result="borde"/>
   <feDisplacementMap in="SourceGraphic" in2="borde" scale="2.6" result="corrida"/>
   <feTurbulence type="fractalNoise" baseFrequency=".02 .024" numOctaves="4" seed="9"/>
@@ -51,9 +51,9 @@ await pag.evaluate(() => document.fonts.ready);
 const zonas = {};
 for (const [k, p] of Object.entries(papeles)) {
   await pag.locator(`#${k}`).screenshot({ path: join(AQUI, `${k}.png`) });
-  const r = await pag.evaluate((id) => { const s = document.getElementById(id); const c = s.getBoundingClientRect(); const t = s.querySelector('.t'); if (t.scrollHeight > c.height + 1 || t.scrollWidth > c.width + 1) console.log('desborda', id); return { sobra: Math.round(c.height - t.scrollHeight), enlaces: [...s.querySelectorAll('[data-href]')].map((a) => { const q = a.getBoundingClientRect(); return { x: (q.x - c.x - 24) / c.width, y: (q.y - c.y - 20) / c.height, w: (q.width + 48) / c.width, h: (q.height + 40) / c.height, href: a.dataset.href }; }) }; }, k);
+  const r = await pag.evaluate((id) => { const s = document.getElementById(id); const c = s.getBoundingClientRect(); const t = s.querySelector('.t'); if (t.scrollHeight > c.height + 1 || t.scrollWidth > c.width + 1) console.log('overflows', id); return { sobra: Math.round(c.height - t.scrollHeight), enlaces: [...s.querySelectorAll('[data-href]')].map((a) => { const q = a.getBoundingClientRect(); return { x: (q.x - c.x - 24) / c.width, y: (q.y - c.y - 20) / c.height, w: (q.width + 48) / c.width, h: (q.height + 40) / c.height, href: a.dataset.href }; }) }; }, k);
   zonas[k] = { ...p, enlaces: r.enlaces };
-  console.log(k, 'sobra', r.sobra, 'enlaces', r.enlaces.length);
+  console.log(k, 'spare', r.sobra, 'links', r.enlaces.length);
 }
 writeFileSync(join(AQUI, '..', '..', 'sitio', 'src', 'data', 'pizarron.json'), JSON.stringify(zonas, null, 1));
 await b.close();

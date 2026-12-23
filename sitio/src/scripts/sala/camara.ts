@@ -5,25 +5,25 @@ export type Estacion = 'entrada' | 'escritorio' | 'lectura' | 'libreria' | 'piza
 interface Toma { pos: Vector3; mira: Vector3; fov: number; giro: number; alza: number; libre: number }
 
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z);
-/** Centro del cuaderno sobre la mesa. */
+/** Center of the notebook on the desk. */
 export const LUGAR = v(-0.52, 0.75, 2.12);
 const grados = MathUtils.degToRad;
 
-/** Campo vertical para que `ancho` y `alto` (metros, a `d` metros) quepan en la pantalla. */
+/** Vertical field of view so that `ancho` and `alto` (meters, at `d` meters) fit on screen. */
 const campo = (ancho: number, alto: number, d: number, aspecto: number) => 2 * MathUtils.radToDeg(Math.atan(Math.max(alto, ancho / aspecto) / (2 * d)));
 
-/** `lado`: página que se mira en pantallas verticales (-1 izquierda, 1 derecha, 0 las dos). */
+/** `lado`: page being viewed on portrait screens (-1 left, 1 right, 0 both). */
 export function toma(e: Estacion, aspecto: number, lado: -1 | 0 | 1): Toma {
   const vertical = aspecto < 0.85;
   switch (e) {
     case 'entrada':
       return { pos: v(0.3, 1.55, 3.88), mira: vertical ? v(-0.2, 1.1, 0.9) : v(0.1, 1.2, 0.6), fov: vertical ? 66 : Math.min(66, campo(1.9, 1.05, 1, aspecto)), giro: 7, alza: 4, libre: 38 };
     case 'escritorio':
-      // El cuaderno queda a la derecha del centro y arriba: abajo a la izquierda va su título
+      // The notebook sits right of center and high: its title goes at the bottom left
       return { pos: v(vertical ? -0.5 : -0.66, 1.5, 2.98), mira: vertical ? v(-0.5, 0.8, 2.02) : v(-0.68, 0.81, 1.96), fov: vertical ? 56 : Math.min(60, campo(1.16, 0.65, 1, aspecto)), giro: 5, alza: 5, libre: 45 };
     case 'lectura': {
       const ancho = vertical ? 0.225 : 0.45;
-      const alto = vertical ? 0.29 : 0.338; // deja sitio a la regla de abajo
+      const alto = vertical ? 0.29 : 0.338; // leaves room for the ruler below
       const fov = 34;
       const d = Math.max(alto, ancho / aspecto) / (2 * Math.tan(grados(fov / 2)));
       const mira = LUGAR.clone().add(v(vertical ? lado * 0.1 : 0, 0.012, vertical ? 0.004 : 0.0125));
@@ -39,7 +39,7 @@ export function toma(e: Estacion, aspecto: number, lado: -1 | 0 | 1): Toma {
   }
 }
 
-/** Cámara guiada: viaja entre tomas y deja mirar alrededor desde cada una. */
+/** Guided camera: travels between shots and allows looking around from each one. */
 export class Camara {
   readonly lente = new PerspectiveCamera(45, 1, 0.02, 40);
   estacion: Estacion = 'entrada';
@@ -80,7 +80,7 @@ export class Camara {
     this.arrastre.y = MathUtils.clamp(this.arrastre.y + dy * l * 0.9, -l * 0.4, l * 0.4);
   }
 
-  /** Coloca la lente. Devuelve si sigue moviéndose. */
+  /** Places the lens. Returns whether it is still moving. */
   paso(dt: number): boolean {
     const t = this.act;
     const meta = { x: -this.raton.x * t.giro + this.arrastre.x, y: -this.raton.y * t.alza + this.arrastre.y };

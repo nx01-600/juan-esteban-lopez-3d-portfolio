@@ -11,8 +11,8 @@ const plano = (l: HTMLCanvasElement) => {
 };
 
 /**
- * Los papeles del pizarrón están modelados y horneados en Blender (herramientas/notas).
- * Aquí solo van las zonas sensibles, invisibles, con los enlaces de cada papel.
+ * The board papers are modeled and baked in Blender (herramientas/notas).
+ * Only the invisible hit areas with each paper's links live here.
  */
 export function crearNotas() {
   const g = new Group();
@@ -28,7 +28,7 @@ export function crearNotas() {
   return g;
 }
 
-/** Placas de la librería, en el canto de cada repisa. */
+/** Library plaques, on the edge of each shelf. */
 export async function crearRotulos() {
   const letra = getComputedStyle(document.documentElement).getPropertyValue('--titular') || 'sans-serif';
   await document.fonts.load(`700 40px ${letra}`).catch(() => null);
@@ -52,6 +52,6 @@ export async function crearRotulos() {
   return g;
 }
 
-/** Enlace bajo un punto (u, v) de una nota, si lo hay. */
+/** Link under a point (u, v) of a note, if any. */
 export const enlaceEn = (o: { userData: { enlaces?: Enlace[] } }, u: number, v: number) =>
   o.userData.enlaces?.find((e) => u >= e.x && u <= e.x + e.w && 1 - v >= e.y && 1 - v <= e.y + e.h)?.href;

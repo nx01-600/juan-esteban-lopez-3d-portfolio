@@ -1,4 +1,4 @@
-// Estante de la versión sin 3D: al señalar un libro sale de la fila, muestra su tapa y cambia el fondo.
+// Shelf of the non-3D version: a hovered book leaves the row, shows its cover and changes the backdrop.
 const ancho = matchMedia('(min-width: 900px)');
 
 for (const e of document.querySelectorAll<HTMLElement>('.estante')) {
@@ -14,9 +14,9 @@ for (const e of document.querySelectorAll<HTMLElement>('.estante')) {
     a.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') abrir(i); });
     a.addEventListener('focus', () => abrir(i));
     a.addEventListener('click', (ev) => {
-      // En pantalla táctil ancha, el primer toque lo saca y el segundo lo abre
+      // On wide touch screens, the first tap pulls it out and the second opens it
       if (ancho.matches && !l.classList.contains('activo')) { ev.preventDefault(); abrir(i); return; }
-      // La tapa se convierte en la del lector (transición entre páginas)
+      // The cover morphs into the reader's cover (cross-page view transition)
       l.querySelector<HTMLElement>('.tapa')!.style.viewTransitionName = 'cuaderno';
     });
   });
@@ -28,5 +28,5 @@ for (const e of document.querySelectorAll<HTMLElement>('.estante')) {
     setTimeout(() => e.classList.remove('llegando'), 1500);
   }, { threshold: 0.35 }).observe(e);
 }
-// Al volver con el botón atrás no debe quedar ninguna tapa marcada
+// When coming back with the back button, no cover should stay tagged
 addEventListener('pageshow', () => document.querySelectorAll<HTMLElement>('.tapa').forEach((t) => { t.style.viewTransitionName = ''; }));

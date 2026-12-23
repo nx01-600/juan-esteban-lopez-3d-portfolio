@@ -1,10 +1,10 @@
-"""Lista lo que hay en la sala sin modificar el archivo.
-Uso: blender -b --disable-autoexec sala.blend -P inspeccionar_sala.py"""
+"""Lists what the room contains without modifying the file.
+Usage: blender -b --disable-autoexec sala.blend -P inspeccionar_sala.py"""
 import bpy
 from collections import defaultdict
 
-print("BLENDER", bpy.app.version_string, "| archivo", bpy.data.version)
-print("TEXTOS INCRUSTADOS", [(t.name, t.use_module, len(t.lines)) for t in bpy.data.texts])
+print("BLENDER", bpy.app.version_string, "| file", bpy.data.version)
+print("EMBEDDED TEXTS", [(t.name, t.use_module, len(t.lines)) for t in bpy.data.texts])
 print("DRIVERS", [o.name for o in bpy.data.objects if o.animation_data and o.animation_data.drivers])
 
 dg = bpy.context.evaluated_depsgraph_get()
@@ -22,12 +22,12 @@ for o in bpy.context.scene.objects:
     grupos[g][1] += t
     filas.append((t, o))
 
-print("TOTAL TRIANGULOS", sum(t for t, _ in filas), "OBJETOS", len(filas))
-print("--- grupos por peso")
+print("TOTAL TRIANGLES", sum(t for t, _ in filas), "OBJECTS", len(filas))
+print("--- groups by weight")
 for g, (n, t) in sorted(grupos.items(), key=lambda x: -x[1][1]):
     print(f"{t:7d} tri  {n:4d} obj  {g}")
 
-print("--- objetos (sin libros): centro, tamano, capas UV, materiales")
+print("--- objects (without books): center, size, UV layers, materials")
 for t, o in sorted(filas, key=lambda x: x[1].name):
     if o.name.startswith("libro_"):
         continue
@@ -38,15 +38,15 @@ for t, o in sorted(filas, key=lambda x: x[1].name):
     print(o.name, "| c", [round((a + b) / 2, 2) for a, b in zip(mn, mx)], "| t", [round(b - a, 2) for a, b in zip(mn, mx)],
           "| uv", uv, "|", [m.name for m in o.data.materials if m])
 
-print("--- camaras y luces")
+print("--- cameras and lights")
 for o in bpy.context.scene.objects:
     if o.type == "CAMERA":
-        print("CAM", o.name, [round(v, 2) for v in o.matrix_world.translation], [round(v, 2) for v in o.rotation_euler], "lente", round(o.data.lens, 1))
+        print("CAM", o.name, [round(v, 2) for v in o.matrix_world.translation], [round(v, 2) for v in o.rotation_euler], "lens", round(o.data.lens, 1))
     elif o.type == "LIGHT":
-        print("LUZ", o.name, o.data.type, [round(v, 2) for v in o.matrix_world.translation], "W", round(o.data.energy, 1), [round(v, 2) for v in o.data.color])
+        print("LIGHT", o.name, o.data.type, [round(v, 2) for v in o.matrix_world.translation], "W", round(o.data.energy, 1), [round(v, 2) for v in o.data.color])
 
-print("--- imagenes")
+print("--- images")
 for i in bpy.data.images:
-    print(i.name, list(i.size), "empaquetada" if i.packed_file else i.filepath)
+    print(i.name, list(i.size), "packed" if i.packed_file else i.filepath)
 s = bpy.context.scene
 print("RENDER", s.render.engine, s.view_settings.view_transform, s.view_settings.look, "exp", round(s.view_settings.exposure, 2))

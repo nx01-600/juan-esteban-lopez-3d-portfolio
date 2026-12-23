@@ -20,7 +20,7 @@ export interface Figura {
   alt: string;
   titulo?: string;
   texto?: string;
-  /** Dibujo sobre blanco: se funde con el papel. */
+  /** Drawing on white: blends into the paper. */
   dibujo?: boolean;
 }
 
@@ -43,7 +43,7 @@ export interface Cuadernito {
   titulo: string;
   corto: string;
   detalle: string;
-  /** Sin contenido todavía: se ve la tapa, pero no se abre. */
+  /** No content yet: the cover shows, but it does not open. */
   contenido?: {
     dibujo: ImageMetadata;
     resumen: string;

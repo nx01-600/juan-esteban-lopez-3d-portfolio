@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8">
-<!-- Lomos de los 12 cuadernos, en el orden de cuaderno_01 a cuaderno_12. Se captura a 2592 x 1920 como lomos.png -->
+<!-- Spines of the 12 notebooks, in the order cuaderno_01 to cuaderno_12. Captured at 2592 x 1920 as lomos.png -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@700&display=block">
 <style>
   body { margin: 0; display: flex; width: 2592px; height: 1920px; background: #A34A29; }
@@ -10,6 +10,6 @@
 <script>
   const t = [['08', 'Museo de Historia y Cultura'], ['01', 'Mirador del Salado de Consotá'], ['06', 'Tejido de ciudad, San Mateo'], ['04', 'Vivienda colectiva'], ['02', 'Parador restaurante'], ['05', 'La Pradera y Santa Mónica'], ['07', 'Ejercicio colectivo'], ['03', 'UVA deportiva y recreativa'], ['01', 'Vivienda en un nivel'], ['02', 'Vivienda medianera'], ['03', 'Casa en Bogotá'], ['04', 'Edificio residencial']];
   document.write(t.map(([n, x]) => `<div><b>${+n}</b><span>${x}</span></div>`).join(''));
-  // Los títulos largos se ajustan para no tocar el borde de abajo
+  // Long titles shrink so they never touch the bottom edge
   document.fonts.ready.then(() => document.querySelectorAll('span').forEach((s) => { const w = s.offsetWidth; if (w > 1500) s.style.fontSize = `${(122 * 1500) / w}px`; }));
 </script>

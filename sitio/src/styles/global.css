@@ -1,7 +1,7 @@
 :root {
   --arena: #EEE9E1; --papel: #FAF7F2; --grafito: #2F2E2B; --terracota: #9A4A2C; --barro: #CF8E6E; --piedra: #B5A28A;
   --suave: #5F5A52;
-  /* Interfaz: la penumbra de la sala, blanco y un solo color */
+  /* Interface: the dim light of the room, white and a single color */
   --noche: #120D0A; --carbon: #221914; --arcilla: #A34A29; --brasa: #F4A07C; --humo: #D8CBC1;
   --sale: cubic-bezier(.16, 1, .3, 1);
 }
@@ -19,7 +19,7 @@ h1, h2, h3 { line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
 :focus-visible { outline: 2px solid var(--brasa); outline-offset: 5px; }
 ::selection { background: var(--arcilla); color: #fff; }
 
-/* Botón y enlace de la interfaz */
+/* Interface button and link */
 .boton { display: inline-flex; align-items: center; gap: .9rem; min-height: 54px; padding: .35rem 1.7rem 0; background: var(--arcilla); color: #fff; font: 700 1.15rem/1 var(--titular); text-decoration: none; border-radius: 2px; transition: background .2s ease, color .2s ease, transform .16s ease-out; }
 @media (hover: hover) { .boton:hover { background: #fff; color: var(--noche); } .boton.claro:hover { background: var(--arcilla); color: #fff; } }
 .boton:active { transform: scale(.97); }
@@ -28,7 +28,7 @@ h1, h2, h3 { line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
 .enlace:hover, .enlace[aria-current] { background-size: 100% 2px; }
 .trazo { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
 
-/* Imagen ampliada: la comparten la sala y la versión sin 3D */
+/* Lightbox: shared by the 3D room and the non-3D version */
 #visor { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: var(--noche); color: #fff; }
 #visor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 #visor .barra { display: flex; justify-content: flex-end; align-items: center; gap: 1.4rem; padding: 1rem clamp(1.1rem, 2.6vw, 2.4rem); }

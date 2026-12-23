@@ -1,5 +1,5 @@
-// Forma de una hoja de papel al pasarla. Sin Three.js, para poder probarla sola.
-// El lomo está en x = 0; la hoja mide `ancho` y descansa a la derecha (t = 0) o a la izquierda (t = 1).
+// Shape of a sheet of paper as it turns. No Three.js, so it can be tested on its own.
+// The spine is at x = 0; the sheet is `ancho` wide and rests on the right (t = 0) or the left (t = 1).
 
 export const ANCHO = 0.2;
 export const ALTO = 0.24;
@@ -8,16 +8,16 @@ export const FILAS = 6;
 
 const limitar = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const suave = (v: number) => v * v * (3 - 2 * v);
-/** Distancia en la que la hoja sube del lomo hasta su altura de reposo. */
+/** Distance over which the sheet rises from the spine to its resting height. */
 const SUBIDA = 0.022;
-/** Cuánto se atrasa el papel junto al lomo respecto al borde que se lleva la mano. */
+/** How much the paper near the spine lags behind the edge held by the hand. */
 const ATRASO = 0.5;
 
 export interface Reposo { der: number; izq: number }
 
 /**
- * Escribe en `xy` los puntos (x, y) del perfil de la hoja, del lomo al borde.
- * `t` es el avance del giro y `reposo` la altura de la pila a cada lado.
+ * Writes into `xy` the (x, y) points of the sheet profile, from spine to edge.
+ * `t` is the turn progress and `reposo` the height of the stack on each side.
  */
 export function perfil(t: number, reposo: Reposo, xy: Float32Array, n = COLUMNAS): Float32Array {
   const paso = ANCHO / n;
@@ -41,5 +41,5 @@ export function perfil(t: number, reposo: Reposo, xy: Float32Array, n = COLUMNAS
   return xy;
 }
 
-/** Avance de una fila: la esquina que se arrastra va adelante y tuerce el papel. `v` va de 0 (arriba) a 1 (abajo). */
+/** Progress of one row: the dragged corner leads and twists the paper. `v` goes from 0 (top) to 1 (bottom). */
 export const avanceDeFila = (t: number, torsion: number, v: number): number => limitar(t + torsion * (v - 0.5) * Math.sin(Math.PI * limitar(t)));

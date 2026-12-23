@@ -1,4 +1,4 @@
-// Cuentas del libro. La página 0 es la tapa; las pares van a la derecha.
+// Book arithmetic. Page 0 is the cover; even pages go on the right.
 
 export const pliegoDePagina = (i: number): number => Math.ceil(i / 2);
 
@@ -16,5 +16,5 @@ export function paginaDeHash(hash: string, total: number): number {
   return n < total ? n : 0;
 }
 
-/** Avance de la hoja h (0 = quieta a la derecha, 1 = ya volteada). */
+/** Progress of sheet h (0 = resting on the right, 1 = already turned). */
 export const giroDeHoja = (h: number, avance: number): number => Math.min(1, Math.max(0, avance - h));

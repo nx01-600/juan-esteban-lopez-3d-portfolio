@@ -28,7 +28,7 @@ const shader = {
     }`,
 };
 
-/** Tapa de vidrio de la mesa, con reflejo real de la sala. */
+/** Glass desk top, with a real reflection of the room. */
 export function crearVidrio(ancho: number, alto: number): Mesh {
   const r = new Reflector(new PlaneGeometry(0.8, 1.8), {
     textureWidth: ancho, textureHeight: alto, clipBias: 0.001, multisample: 2, color: new Color('#0b1210').getHex(),

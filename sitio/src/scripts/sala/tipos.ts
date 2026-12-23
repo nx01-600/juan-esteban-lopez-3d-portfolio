@@ -5,7 +5,7 @@ export interface DatosCuaderno {
   detalle: string;
   resumen: string;
   categoria: 'universidad' | 'unoauno';
-  /** Tapa, páginas y contratapa, en orden. */
+  /** Cover, pages and back cover, in order. */
   hojas: string[];
   etapas: { nombre: string; i: number }[];
   zonas: Zona[];

@@ -11,7 +11,7 @@ export function getStaticPaths() {
 }
 const { c, siguiente } = Astro.props;
 const { paginas, resumen } = c.contenido!;
-if (paginas.length % 2) throw new Error(`${c.slug}: el número de páginas debe ser par`);
+if (paginas.length % 2) throw new Error(`${c.slug}: the number of pages must be even`);
 const etapas = (Object.keys(ETAPAS) as Etapa[])
   .map((e) => ({ nombre: ETAPAS[e], i: paginas.findIndex((p) => p.tipo === 'hoja' && p.etapa === e) }))
   .filter((e) => e.i > 0);
@@ -36,7 +36,7 @@ const etapas = (Object.keys(ETAPAS) as Etapa[])
   <script>import '../../scripts/lector.ts';</script>
 </Base>
 <style is:global>
-  /* Sin JavaScript: columna de páginas */
+  /* Without JavaScript: a column of pages */
   .lector { background: radial-gradient(75% 80% at 50% 46%, #4a2718, #21150f 62%, var(--noche)); }
   .lector header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .3rem 1.5rem; padding: 1.1rem clamp(1.1rem, 3vw, 3rem) .5rem; font-family: var(--titular); }
   .lector header h1 { font-size: clamp(1.35rem, 2.2vw, 2rem); font-weight: 700; line-height: 1; text-align: center; }
@@ -58,12 +58,12 @@ const etapas = (Object.keys(ETAPAS) as Etapa[])
   .js .lector main { min-height: 0; min-width: 0; }
   .js .control { padding: .3rem 0 .6rem; }
 
-  /* Celular: una página a la vez */
+  /* Phone: one page at a time */
   .deslizar .escena { height: 100%; }
   .deslizar .libro { height: 100%; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .deslizar .pagina { flex: 0 0 100%; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; }
 
-  /* Computador: libro */
+  /* Desktop: book */
   .hojear .escena { --alto: min(calc(100dvh - 128px), calc((100vw - 120px) / 2)); height: 100%; display: grid; place-items: center; perspective: 5200px; }
   .hojear .libro { position: relative; height: var(--alto); width: calc(var(--alto) * 2); transform-style: preserve-3d; touch-action: pan-y; cursor: grab; user-select: none; }
   .hojear .libro.arrastra, .hojear .libro.arrastra * { cursor: grabbing !important; }

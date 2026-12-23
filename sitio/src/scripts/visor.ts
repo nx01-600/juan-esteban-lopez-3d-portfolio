@@ -1,4 +1,4 @@
-// Imagen ampliada: más y menos, rueda, clic para acercar, arrastrar para recorrer y clic afuera para salir.
+// Lightbox: plus and minus, wheel, click to zoom, drag to pan and click outside to close.
 export const visor = document.querySelector<HTMLDialogElement>('#visor')!;
 const lienzo = visor.querySelector<HTMLElement>('.lienzo')!;
 const img = visor.querySelector('img')!;
@@ -6,14 +6,14 @@ const [menos, mas] = visor.querySelectorAll<HTMLButtonElement>('[data-zoom]');
 const PASO = 1.6;
 
 let zoom = 1;
-let base = 0; // ancho con la imagen completa a la vista
+let base = 0; // width with the whole image in view
 let cuadro = 0;
 const tope = () => Math.max(3, img.naturalWidth / base);
 
-/** Cambia el tamaño dejando quieto el punto (x, y) de la pantalla. */
+/** Changes the size while keeping the screen point (x, y) still. */
 function poner(z: number, x: number, y: number) {
   if (zoom === 1) base = img.offsetWidth;
-  if (!base) return; // la imagen todavía no carga
+  if (!base) return; // the image has not loaded yet
   const a = img.getBoundingClientRect();
   const [fx, fy] = [(x - a.left) / a.width, (y - a.top) / a.height];
   zoom = Math.min(tope(), Math.max(1, z));
@@ -47,7 +47,7 @@ export function ampliar(src: string, alt: string, titulo: string) {
   menos.disabled = true;
   mas.disabled = false;
   visor.showModal();
-  lienzo.focus(); // si no, el navegador marca el botón "más" al abrir
+  lienzo.focus(); // otherwise the browser highlights the plus button on open
 }
 
 let agarre: { x: number; y: number } | null = null;
@@ -65,7 +65,7 @@ lienzo.addEventListener('pointermove', (e) => {
 for (const fin of ['pointerup', 'pointercancel']) lienzo.addEventListener(fin, () => { agarre = null; visor.classList.remove('arrastra'); });
 
 visor.addEventListener('click', (e) => {
-  if (arrastro) { arrastro = false; return; } // soltar después de arrastrar no es un clic
+  if (arrastro) { arrastro = false; return; } // releasing after a drag is not a click
   const el = e.target as Element;
   const boton = el.closest<HTMLElement>('[data-zoom]');
   if (boton) llevar(boton.dataset.zoom === '1' ? zoom * PASO : zoom / PASO);

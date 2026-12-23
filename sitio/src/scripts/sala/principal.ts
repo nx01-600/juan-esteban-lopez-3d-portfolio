@@ -22,7 +22,7 @@ const raiz = document.documentElement;
 const lienzo = $<HTMLCanvasElement>('#sala');
 
 function sinSala(motivo: unknown): never {
-  console.warn('Sin sala 3D:', motivo);
+  console.warn('No 3D room:', motivo);
   location.replace('/plana/');
   throw motivo;
 }
@@ -46,7 +46,7 @@ escena.background = new Color('#0d0b0a');
 const cam = new Camara();
 const paginas = new Paginas(render, liviano ? 1024 : 1600);
 
-// ---------- Se dibuja solo cuando algo cambia
+// ---------- Draw only when something changes
 let sucio = true;
 let agarre: Agarre | null = null;
 let ultimoRaton: { x: number; y: number } | null = null;
@@ -61,13 +61,13 @@ function cuadro(ahora: number) {
   const mueve = cam.paso(dt);
   if (sucio || animando || mueve) {
     sucio = false;
-    if (ultimoRaton && !agarre) mirarBajo(ultimoRaton.x, ultimoRaton.y); // la cámara se mueve bajo un mouse quieto
+    if (ultimoRaton && !agarre) mirarBajo(ultimoRaton.x, ultimoRaton.y); // the camera moves under a still mouse
     render.render(escena, cam.lente);
     requestAnimationFrame(cuadro);
   } else vivo = false;
 }
 
-// ---------- Carga
+// ---------- Loading
 const avance = { total: 0, hecho: 0 };
 const contar = <T>(p: Promise<T>): Promise<T> => {
   avance.total++;
@@ -84,7 +84,7 @@ const mapa = async (n: string, t = tamano): Promise<Texture> => {
 };
 const GRUPOS: Record<string, number | undefined> = { sala: undefined, libros: undefined, objetos: undefined, notas: liviano ? 2048 : 3072, gundam: liviano ? 1024 : 2048, exterior: 1024, hojas: 1024 };
 
-const mallas: Mesh[] = []; // cuadernos cerrados, en el orden de los datos
+const mallas: Mesh[] = []; // closed notebooks, in data order
 const casa: Vector3[] = [];
 const zonasClic: { caja: Box3; hacer: () => void; en: Estacion[] }[] = [];
 let notas = new Group();
@@ -128,7 +128,7 @@ async function cargar() {
 
   cuadernos.forEach((_, i) => {
     const o = gltf.scene.getObjectByName(`cuaderno_${String(i + 1).padStart(2, '0')}`)!;
-    const g = new Group() as unknown as Mesh; // varias mallas, una por material
+    const g = new Group() as unknown as Mesh; // several meshes, one per material
     g.position.copy(o.position);
     [...(o instanceof Mesh ? [o] : o.children)].forEach((h) => {
       const m = (h as Mesh).clone();
@@ -137,7 +137,7 @@ async function cargar() {
       m.castShadow = m.receiveShadow = true;
       m.userData.cuaderno = i;
       const mat = m.material as MeshStandardMaterial;
-      mat.toneMapped = false; // colores fieles a las tapas
+      mat.toneMapped = false; // colors faithful to the covers
       if (mat.map) mat.map.anisotropy = 8;
       g.add(m);
     });
@@ -146,7 +146,7 @@ async function cargar() {
     escena.add(g);
   });
 
-  // Luz viva: solo para cuadernos y metales. La sala ya trae la suya en las texturas.
+  // Live light: only for notebooks and metals. The room already carries its own in the textures.
   const lampara = new SpotLight('#fff5ea', 2.6, 0, 0.85, 0.9);
   lampara.position.set(-0.66, 1.66, 1.62);
   lampara.target.position.copy(LUGAR);
@@ -184,7 +184,7 @@ async function cargar() {
   );
 }
 
-// ---------- Cuadernos
+// ---------- Notebooks
 let libro: Libro | null = null;
 let actual = -1;
 let pila: number[] = [];
@@ -198,7 +198,7 @@ const giroPila = (i: number) => new Quaternion().setFromEuler(new Euler(0, ((i *
 
 function sombras() { render.shadowMap.needsUpdate = true; pedir(); }
 
-/** Lleva una malla a un sitio con un arco. */
+/** Moves a mesh to a place along an arc. */
 function volar(m: Object3D, a: Vector3, q: Quaternion, dura: number, arco: number) {
   const [p0, q0] = [m.position.clone(), m.quaternion.clone()];
   return animar(dura, (k) => {
@@ -231,7 +231,7 @@ function pintarLibro() {
   sombras();
 }
 
-let destino = 0; // pliego al que va la animación
+let destino = 0; // spread the animation is heading to
 let pasando = 0;
 async function pasarA(p: number, dura = 0.95) {
   if (!libro) return;
@@ -297,7 +297,7 @@ async function leer(p = Math.max(1, Math.round(libro?.avance ?? 0)), dura = 1.3)
   await viaje;
 }
 
-/** Siguiente o anterior. En pantallas verticales se avanza de página en página. */
+/** Next or previous. Portrait screens advance page by page. */
 function mover(d: 1 | -1) {
   if (!libro || ocupado) return;
   if (cam.estacion !== 'lectura') { leer(); return; }
@@ -319,7 +319,7 @@ function mover(d: 1 | -1) {
   pasarA(p);
 }
 
-// ---------- Interfaz
+// ---------- Interface
 const cuenta = $('#cuenta');
 const [antesB, despuesB] = [$<HTMLButtonElement>('#antes'), $<HTMLButtonElement>('#despues')];
 const regla = $('#regla');
@@ -378,7 +378,7 @@ function ir(e: Estacion, dura?: number) {
   pedir();
   return p;
 }
-/** Título grande de abajo: lo que está en la mesa, o lo que se señala en la repisa. */
+/** Large title at the bottom: what is on the desk, or what is hovered on the shelf. */
 let rotulado = '';
 const vistas = [...document.querySelectorAll('.vistas img')];
 function rotular() {
@@ -392,23 +392,23 @@ function rotular() {
   $('#rotulo-t').textContent = t;
   $('#rotulo-d').textContent = d;
   r.classList.remove('cambia');
-  void r.offsetWidth; // reinicia la entrada
+  void r.offsetWidth; // restarts the entrance
   r.classList.add('cambia');
 }
 
-/** Destinos que se descubren al acercar el mouse a un borde, según dónde se esté. */
+/** Destinations revealed when the mouse nears an edge, depending on the current station. */
 const BORDES: Partial<Record<Estacion, string[]>> = {
   entrada: ['arriba', 'derecha'], escritorio: ['arriba', 'derecha'], libreria: ['izquierda'], pizarron: ['abajo', 'derecha'], contacto: ['abajo', 'derecha'],
 };
 function acercarBorde(x: number, y: number) {
   const hay = cam.viajando || ocupado || agarre ? [] : BORDES[cam.estacion] ?? [];
   const cerca = y < 0.2 && x > 0.2 && x < 0.72 ? 'arriba' : y > 0.84 && x > 0.25 && x < 0.75 ? 'abajo' : x > 0.8 && y > 0.14 && y < 0.84 ? 'derecha' : x < 0.17 && y > 0.14 && y < 0.8 ? 'izquierda' : '';
-  // Una vez visible, aguanta hasta que el mouse se aleje de verdad
+  // Once visible, it holds until the mouse really moves away
   const v = raiz.dataset.borde;
   const sigue = (v === 'arriba' && y < 0.27 && x > 0.2 && x < 0.8) || (v === 'abajo' && y > 0.74 && x > 0.2 && x < 0.8) || (v === 'derecha' && x > 0.7 && y > 0.14 && y < 0.84) || (v === 'izquierda' && x < 0.28 && y > 0.14 && y < 0.8);
   raiz.dataset.borde = hay.includes(cerca) ? cerca : sigue && hay.includes(v!) ? v! : '';
 }
-/** La primera vez se muestran solos un momento, para que se sepa que existen. */
+/** The first time they show themselves briefly, so visitors know they exist. */
 async function guiar() {
   if (cam.estacion !== 'escritorio' || tactil) return;
   raiz.dataset.guia = '';
@@ -428,11 +428,11 @@ despuesB.addEventListener('click', () => mover(1));
 $('#abrir').addEventListener('click', () => leer());
 $('#ver-creditos').addEventListener('click', () => $<HTMLDialogElement>('#creditos').showModal());
 
-// Imagen ampliada
+// Lightbox
 const verZona = (z: Zona) => ampliar(z.imagen, z.titulo ?? 'Imagen ampliada', z.titulo ?? libro?.datos.titulo ?? '');
 document.querySelectorAll<HTMLElement>('#creditos [data-cerrar]').forEach((b) => b.addEventListener('click', () => b.closest('dialog')!.close()));
 
-// ---------- Ratón, dedo y teclado
+// ---------- Mouse, touch and keyboard
 const rayo = new Raycaster();
 const punto = new Vector2();
 let senalado = -1;
@@ -463,7 +463,7 @@ function notaBajo() {
   return c?.uv ? enlaceEn(c.object, c.uv.x, c.uv.y) ?? null : null;
 }
 
-/** Asoma un cuaderno de la repisa y muestra su nombre. */
+/** Slides a notebook out of the shelf and shows its name. */
 function senalar(i: number) {
   if (i === senalado) return;
   const asomar = (n: number, x: number) => {
@@ -548,7 +548,7 @@ lienzo.addEventListener('pointercancel', soltar);
 function clic(e: PointerEvent) {
   if (ocupado || cam.viajando) return;
   apuntar(e.clientX, e.clientY);
-  if (e.pointerType === 'mouse' && senalado >= 0) { elegir(senalado); return; } // siempre el que muestra la etiqueta
+  if (e.pointerType === 'mouse' && senalado >= 0) { elegir(senalado); return; } // always the one named by the label
   const t = tocarLibro();
   if (cam.estacion === 'lectura') {
     if (!t || !libro) { escritorio(); return; }
@@ -588,7 +588,7 @@ addEventListener('resize', medir);
 lienzo.addEventListener('pointerleave', () => { ultimoRaton = null; senalar(-1); });
 lienzo.addEventListener('webglcontextlost', () => location.reload());
 
-// ---------- Inicio
+// ---------- Start
 (async () => {
   try { await cargar(); } catch (e) { sinSala(e); }
   const [slug, pag] = decodeURIComponent(location.hash.slice(1)).split('/');

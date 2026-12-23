@@ -84,7 +84,7 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
   .plana header nav { display: flex; gap: clamp(1.1rem, 2.6vw, 2.6rem); }
   .marca { font: 700 clamp(1.3rem, 2vw, 1.75rem)/1 var(--titular); letter-spacing: -.01em; text-decoration: none; }
 
-  /* Portada: al bajar, la foto se acerca y su marco se cierra */
+  /* Hero: on scroll, the photo zooms in and its frame closes */
   .hola { position: relative; overflow-x: clip; min-height: 100svh; display: flex; align-items: flex-end; padding: 8rem var(--lado) clamp(2rem, 6vh, 4rem); isolation: isolate; }
   .cuadro { position: absolute; z-index: -1; inset: 0; overflow: hidden; }
   .cuadro img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 42%; }
@@ -93,13 +93,13 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
   .hola h1 { grid-column: 1 / -1; font-size: clamp(3.4rem, 10.6vw, 11rem); font-weight: 700; line-height: .86; letter-spacing: -.035em; padding-bottom: .06em; }
   .hola p { max-width: 46ch; font-size: clamp(1.1rem, 1.6vw, 1.5rem); font-weight: 600; line-height: 1.35; text-wrap: pretty; }
 
-  /* Postura: la planta se dibuja a medida que se baja */
+  /* Statement: the site plan draws itself on scroll */
   .postura { padding: clamp(5rem, 16vh, 10rem) 0 clamp(1rem, 4vh, 3rem); overflow: clip; }
   .postura p { padding: 0 var(--lado); max-width: 27ch; font-size: clamp(2.3rem, 5.9vw, 6rem); font-weight: 700; line-height: 1; letter-spacing: -.028em; text-wrap: balance; }
   .postura figure { margin-top: clamp(1.5rem, 5vh, 3.5rem); }
   .postura img { width: 100%; filter: invert(1) grayscale(1) contrast(1.15); mix-blend-mode: screen; opacity: .86; }
 
-  /* Estante */
+  /* Shelf */
   .estante { --alto: clamp(330px, min(58vh, 37vw), 600px); --grueso: calc(var(--alto) * .1125); --tapa: calc(var(--alto) * .8333); --abre: calc(var(--tapa) * .86); --mueve: 460ms cubic-bezier(.23, 1, .32, 1);
     position: relative; min-height: max(100svh, 640px); display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) auto; column-gap: 2rem; overflow: clip; isolation: isolate; }
   .fondos { position: absolute; z-index: -1; inset: 0 0 5.6vh; overflow: hidden; }
@@ -120,7 +120,7 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
   .libros li.activo ~ li { transform: translateX(var(--abre)); }
   .libros li.activo { z-index: 1; }
   .libros a { position: absolute; inset: 0; transform-style: preserve-3d; text-decoration: none; }
-  /* Zona sensible plana: cubre el lomo y, abierto, también la tapa */
+  /* Flat hit area: covers the spine and, when open, the cover too */
   .libros a::before { content: ''; position: absolute; z-index: 2; inset: -4% 0 0; }
   .libros li.activo a::before { right: calc(var(--abre) * -1); }
   .libro { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50%; transition: transform var(--mueve); pointer-events: none; }
@@ -134,7 +134,7 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
   .libros li.activo a:active .libro { transform: translateX(calc(var(--grueso) * -.1)) translateZ(30px) rotateY(-59deg); }
   .libros a:focus-visible { outline-offset: 8px; }
   .movil { display: none; }
-  /* Repisa de madera con la misma línea de luz que la sala */
+  /* Wooden shelf with the same light strip as the 3D room */
   .tabla { grid-column: 1 / -1; grid-row: 3; height: 5.6vh; background: linear-gradient(rgb(255 226 190 / .2), transparent 3px, rgb(0 0 0 / .15) 60%, rgb(0 0 0 / .65)), url(/estante/madera.webp) 0 0 / 1500px 100%; box-shadow: 0 -1px 0 #0a0605; }
   .estante + .estante .cab { padding-top: clamp(3.4rem, 11vh, 6.5rem); }
   .estante + .estante .fondos::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 3px; background: #fff3e2; box-shadow: 0 0 26px 9px rgb(255 196 132 / .75), 0 14px 90px 34px rgb(255 178 108 / .38); }
@@ -142,7 +142,7 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
   @media (max-width: 899px) {
     .texto { grid-template-columns: 1fr; }
     .hola .boton { justify-self: start; }
-    /* Celular: los cuadernos de frente, para pasarlos con el dedo */
+    /* Phone: notebooks facing front, to swipe through */
     .estante { display: block; min-height: 0; padding-bottom: 2.6rem; }
     .fondos, .fichas, .tabla { display: none; }
     .libros { display: flex; gap: 1.3rem; margin: 0; padding: .6rem var(--lado) 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--lado); perspective: none; scrollbar-width: none; }
@@ -175,7 +175,7 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
   .credito { grid-column: 1 / -1; margin-top: clamp(1rem, 5vh, 3rem); font-weight: 600; }
   @media (max-width: 899px) { .contacto { grid-template-columns: 1fr; } .perfil { grid-area: auto; } .contacto .vias li { grid-template-columns: 1fr; gap: .1rem; } }
 
-  /* Movimiento. Los estados finales son los de arriba: sin soporte o con "reducir movimiento" todo queda visible */
+  /* Motion. The final states are the ones above: without support or with reduced motion everything stays visible */
   @media (prefers-reduced-motion: no-preference) {
     .hola h1, .texto p, .texto .boton { animation: sube 1s cubic-bezier(.23, 1, .32, 1) both; }
     .texto p { animation-delay: 110ms; animation-duration: .8s; }
@@ -183,7 +183,7 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
     .cuadro img { animation: llega 2.2s cubic-bezier(.23, 1, .32, 1) both; }
     @keyframes sube { from { opacity: 0; transform: translateY(38px); } }
     @keyframes llega { from { scale: 1.09; } }
-    /* Los libros llegan a la repisa la primera vez que se ve, cada uno con su peso */
+    /* Books arrive on the shelf the first time it is seen, each with its own weight */
     .js .estante:not(.puesto) .libros li { transform: translate(calc(60px + var(--i, 0) * 16px), 0) rotate(5deg); opacity: 0; }
     .js .estante.llegando .libros li { transition: transform 900ms cubic-bezier(.23, 1, .32, 1), opacity 260ms ease; transition-delay: calc(var(--i, 0) * 62ms - var(--i, 0) * var(--i, 0) * 2.4ms); transform-origin: 0 100%; }
     @supports (animation-timeline: view()) {

@@ -1,15 +1,15 @@
-// Animaciones por cuadro. `paso` devuelve si queda algo en movimiento.
+// Per-frame animations. `paso` returns whether anything is still moving.
 interface Curso { t: number; dura: number; fn: (k: number) => void; fin: () => void }
 const cursos = new Set<Curso>();
 let despertar = () => {};
-/** La escena se dibuja solo cuando algo cambia: toda animación nueva tiene que despertarla. */
+/** The scene is drawn only when something changes: every new animation has to wake it. */
 export const alAnimar = (fn: () => void) => { despertar = fn; };
 export const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 
 export const suave = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 export const frena = (k: number) => 1 - (1 - k) ** 3;
 
-/** Llama a `fn` con 0..1 durante `dura` segundos. */
+/** Calls `fn` with 0..1 for `dura` seconds. */
 export function animar(dura: number, fn: (k: number) => void, curva = suave): Promise<void> {
   if (quieto.matches || dura <= 0) { fn(1); despertar(); return Promise.resolve(); }
   return new Promise((fin) => { cursos.add({ t: 0, dura, fn: (k) => fn(curva(k)), fin }); despertar(); });

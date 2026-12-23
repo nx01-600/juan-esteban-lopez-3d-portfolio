@@ -65,7 +65,7 @@ const nombre = p.tipo === 'hoja' ? `${ETAPAS[p.etapa]}: ${p.titulo}` : { tapa: '
   .progreso { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 4fr) minmax(0, 7fr); }
   .progreso :global(figure:last-child) { grid-area: 1 / 2 / 3 / 3; }
   .cuatro :global(figure), .seis :global(figure), .par :global(figure), .dos :global(figure) { height: 100%; justify-content: center; }
-  /* Dos fotos: cada una a todo el alto, con la leyenda al lado y alternando */
+  /* Two photos: each at full height, caption beside it, alternating sides */
   .dos :global(figure:not(.dibujo)) { flex-direction: row; justify-content: flex-start; align-items: flex-end; gap: 3cqw; }
   .dos :global(figure:not(.dibujo):nth-child(even)) { flex-direction: row-reverse; text-align: right; }
   .dos :global(figure:not(.dibujo) .ampliar) { flex: 0 1 auto; height: 100%; max-width: 74%; }
@@ -78,7 +78,7 @@ const nombre = p.tipo === 'hoja' ? `${ETAPAS[p.etapa]}: ${p.titulo}` : { tapa: '
   .collage :global(figure:last-child) { right: 6cqw; bottom: 9cqh; width: 32cqw; rotate: 2.5deg; }
   .collage :global(figcaption strong) { font-weight: 500; }
 
-  /* Hoja alta (celular): se aprovecha el alto */
+  /* Tall page (phone): use the height */
   @container (aspect-ratio < .85) {
     .par { grid-template: repeat(2, minmax(0, 1fr)) / 1fr; }
     .cuatro { grid-template: repeat(4, minmax(0, 1fr)) / 1fr; }

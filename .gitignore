@@ -5,3 +5,4 @@ dist/
 *.blend1
 horno/
 __pycache__/
+.vercel

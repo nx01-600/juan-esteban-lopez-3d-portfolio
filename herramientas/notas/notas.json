@@ -1,5 +1,5 @@
 {
-  "_": "Papeles del pizarrón, en metros. x, y: centro sobre la pared. giro: grados. comba: cuánto se levantan las esquinas de abajo.",
+  "_": "Board papers, in meters. x, y: center on the wall. giro: rotation in degrees. comba: how much the bottom corners lift.",
   "hoja":     { "x": 0.425, "y": 1.605, "w": 0.45, "h": 0.35, "giro": 0.7,  "comba": 0.016, "doblez": true },
   "foto":     { "x": 0.835, "y": 1.625, "w": 0.25, "h": 0.31, "giro": -1.6, "comba": 0.010 },
   "contacto": { "x": 0.435, "y": 1.185, "w": 0.45, "h": 0.37, "giro": -0.8, "comba": 0.013 },

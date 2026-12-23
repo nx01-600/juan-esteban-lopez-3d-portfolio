@@ -1,4 +1,4 @@
-// Datos públicos de Juan Esteban: los usan la sala y la versión plana.
+// Juan Esteban's public details, used by the 3D room and the flat version.
 export const persona = {
   nombre: 'Juan Esteban López',
   oficio: 'Estudiante de arquitectura',
@@ -11,8 +11,8 @@ export const persona = {
     { nombre: 'Instagram', texto: '@j.el05', href: 'https://www.instagram.com/j.el05/' },
     { nombre: 'UNO A UNO', texto: '@unoauno.design', href: 'https://www.instagram.com/unoauno.design/' },
   ],
-  /** Foto vertical (4:5) en public/, por ejemplo '/juan-esteban.webp'. Mientras no exista, queda el espacio. */
+  /** Portrait photo (4:5) in public/, e.g. '/juan-esteban.webp'. Until it exists, its space is reserved. */
   foto: null as string | null,
-  /** Ruta del PDF cuando exista una versión publicable, por ejemplo '/cv.pdf'. */
+  /** Path to the résumé PDF once there is a publishable version, e.g. '/cv.pdf'. */
   cv: null as string | null,
 };

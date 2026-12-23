@@ -17,7 +17,7 @@ let avance = pliegoDePagina(actual);
 let animacion = 0;
 const hojear = () => ancho.matches;
 
-/* Pinta el libro con las hojas en la posición `avance` (puede ser fraccionaria). */
+/* Paints the book with its sheets at position `avance` (may be fractional). */
 function pintar() {
   paginas.forEach((el, i) => {
     const derecha = i % 2 === 0;
@@ -83,7 +83,7 @@ function mover(d: 1 | -1) {
   ir(paginasDePliego(p, total).find((n) => n !== null)!);
 }
 
-/* Cambia entre libro y deslizar sin perder la página. */
+/* Switches between book and swipe modes without losing the page. */
 function acomodar() {
   document.documentElement.classList.toggle('hojear', hojear());
   document.documentElement.classList.toggle('deslizar', !hojear());
@@ -106,7 +106,7 @@ pestanas.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault();
 addEventListener('hashchange', () => ir(paginaDeHash(location.hash, total)));
 addEventListener('resize', () => acomodar());
 
-/* Deslizar: la página actual es la que quedó en pantalla. */
+/* Swipe: the current page is the one left on screen. */
 let espera = 0;
 libro.addEventListener('scroll', () => {
   if (hojear()) return;
@@ -118,7 +118,7 @@ libro.addEventListener('scroll', () => {
   }, 90);
 });
 
-/* Arrastrar la hoja, o clic en el papel para pasarla. */
+/* Drag the sheet, or click the paper to turn it. */
 let agarre: { x: number; desde: number; id: number; movio: boolean } | null = null;
 let ignorarClic = false;
 libro.addEventListener('pointerdown', (e) => {

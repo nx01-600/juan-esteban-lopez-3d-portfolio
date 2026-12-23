@@ -23,5 +23,5 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# Volcados HTML del sitio original (solo referencia)
+# HTML dumps of the original site (reference only)
 .scrape/
