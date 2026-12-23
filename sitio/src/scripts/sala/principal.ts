@@ -1,3 +1,4 @@
+import { abrir } from '../enlace';
 import { ampliar, visor } from '../visor';
 import {
   AgXToneMapping, Box3, CanvasTexture, Color, DoubleSide, Euler, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PlaneGeometry,
@@ -413,6 +414,9 @@ const BORDES: Partial<Record<Estacion, string[]>> = {
   entrada: ['arriba', 'derecha'], escritorio: ['arriba', 'derecha'], libreria: ['izquierda'], pizarron: ['abajo', 'derecha'], contacto: ['abajo', 'derecha'],
 };
 function acercarBorde(x: number, y: number) {
+  apuntar(x * innerWidth, y * innerHeight);
+  // Over a paper with links the edge word stays away: it would take the click
+  if (papelBajo()) { raiz.dataset.borde = ''; return; }
   const hay = cam.viajando || ocupado || agarre ? [] : BORDES[cam.estacion] ?? [];
   const cerca = y < 0.2 && x > 0.2 && x < 0.72 ? 'arriba' : y > 0.84 && x > 0.25 && x < 0.75 ? 'abajo' : x > 0.8 && y > 0.14 && y < 0.84 ? 'derecha' : x < 0.17 && y > 0.14 && y < 0.8 ? 'izquierda' : '';
   // Once visible, it holds until the mouse really moves away
@@ -469,9 +473,12 @@ function zonaClic() {
   }
   return mejor;
 }
-function notaBajo() {
+function papelBajo() {
   if (cam.estacion !== 'pizarron' && cam.estacion !== 'contacto') return null;
-  const c = rayo.intersectObjects(notas.children.filter((o) => o.userData.enlaces), false)[0];
+  return rayo.intersectObjects(notas.children.filter((o) => o.userData.enlaces?.length), false)[0] ?? null;
+}
+function notaBajo() {
+  const c = papelBajo();
   return c?.uv ? enlaceEn(c.object, c.uv.x, c.uv.y) ?? null : null;
 }
 
@@ -621,7 +628,7 @@ function clic(e: PointerEvent) {
     return;
   }
   const href = notaBajo();
-  if (href) { if (href.startsWith('mailto:')) location.href = href; else open(href, '_blank', 'noopener'); return; }
+  if (href) { abrir(href); return; }
   if (t) { leer(); return; }
   const c = cuadernoBajo();
   if (c && (cam.estacion === 'libreria' || pila.includes(c.i))) {

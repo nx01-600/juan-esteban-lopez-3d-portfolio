@@ -98,7 +98,7 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
     <p>{persona.presentacion}</p>
     <ul class="vias">{persona.vias.map((v) => <li><span>{v.nombre}</span><a href={v.href} rel="noopener">{v.texto}</a></li>)}</ul>
     <p>{persona.hace.join(', ')}.</p>
-    <p>{persona.cv ? <a href={persona.cv}>Hoja de vida (PDF)</a> : 'Hoja de vida: muy pronto.'}</p>
+    <p>{persona.cv ? <a href={persona.cv} target="_blank" rel="noopener">Hoja de vida (PDF)</a> : 'Hoja de vida: muy pronto.'}</p>
     </div>
   </section>
 

@@ -72,12 +72,12 @@ const imagen = (c: (typeof cuadernitos)[number]): Figura => c.contenido!.paginas
         <h3>Lo que hago</h3>
         <p>{persona.hace.join(', ')}.</p>
         <p>{persona.ciudad}.</p>
-        {persona.cv && <p><a href={persona.cv}>Hoja de vida (PDF)</a></p>}
+        {persona.cv && <p><a href={persona.cv} target="_blank" rel="noopener">Hoja de vida (PDF)</a></p>}
       </div>
       <p class="credito">Diseño y desarrollo web: Nicolás Carreño Tascón</p>
     </section>
   </main>
-  <script>import '../scripts/estante.ts';</script>
+  <script>import '../scripts/estante.ts'; import '../scripts/enlace.ts';</script>
 </Base>
 <style is:global>
   .plana { --lado: clamp(1.2rem, 3.4vw, 3.6rem); font-family: var(--titular); font-weight: 500; }

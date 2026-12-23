@@ -53,5 +53,8 @@ export async function crearRotulos() {
 }
 
 /** Link under a point (u, v) of a note, if any. */
-export const enlaceEn = (o: { userData: { enlaces?: Enlace[] } }, u: number, v: number) =>
-  o.userData.enlaces?.find((e) => u >= e.x && u <= e.x + e.w && 1 - v >= e.y && 1 - v <= e.y + e.h)?.href;
+export const enlaceEn = (o: { userData: { enlaces?: Enlace[] } }, u: number, v: number) => {
+  const e = o.userData.enlaces ?? [];
+  if (e.length && e.every((x) => x.href === e[0].href)) return e[0].href; // a single destination: the whole paper opens it
+  return e.find((x) => u >= x.x && u <= x.x + x.w && 1 - v >= x.y && 1 - v <= x.y + x.h)?.href;
+};

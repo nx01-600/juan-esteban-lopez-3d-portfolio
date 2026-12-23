@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Trazo from '../components/Trazo.astro';
+import { persona } from '../data/persona';
+---
+<Base titulo={`Hoja de vida | ${persona.nombre}`} descripcion={`Hoja de vida de ${persona.nombre}, ${persona.oficio.toLowerCase()}.`} clase="hv">
+  <header>
+    <a class="volver" href="/#pizarron"><Trazo hacia="izq" /><span>Volver</span></a>
+    {persona.cv && <a class="boton claro" href={persona.cv} download="Hoja de vida - Juan Esteban López.pdf">Descargar PDF</a>}
+  </header>
+  <main id="hojas" data-pdf={persona.cv}>
+    <h1>Hoja de vida</h1>
+    <p role="status">{persona.cv ? 'Abriendo la hoja de vida' : 'La hoja de vida estará aquí muy pronto.'}</p>
+  </main>
+  <script>
+    import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.min.mjs';
+    import obrero from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+    const hojas = document.querySelector<HTMLElement>('#hojas')!;
+    const aviso = hojas.querySelector('p')!;
+    GlobalWorkerOptions.workerSrc = obrero;
+    if (hojas.dataset.pdf) (async () => {
+      try {
+        const pdf = await getDocument({ url: hojas.dataset.pdf! }).promise;
+        for (let n = 1; n <= pdf.numPages; n++) {
+          const hoja = await pdf.getPage(n);
+          // Twice the usual width, so it stays sharp when pinched
+          const viewport = hoja.getViewport({ scale: 1700 / hoja.getViewport({ scale: 1 }).width });
+          const canvas = document.createElement('canvas');
+          [canvas.width, canvas.height] = [viewport.width, viewport.height];
+          canvas.setAttribute('role', 'img');
+          const texto = (await hoja.getTextContent()).items.map((t) => ('str' in t ? t.str : '')).join(' ');
+          canvas.setAttribute('aria-label', texto);
+          await hoja.render({ canvas, viewport }).promise;
+          hojas.append(canvas);
+        }
+        aviso.remove();
+      } catch (e) {
+        console.warn(e);
+        aviso.textContent = 'No se pudo mostrar aquí. Usa el botón Descargar PDF.';
+      }
+    })();
+  </script>
+</Base>
+<style is:global>
+  .hv { background: var(--carbon); font-family: var(--titular); }
+  .hv header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem clamp(1.1rem, 3vw, 3rem); background: var(--noche); }
+  .hv .volver { display: inline-flex; align-items: center; gap: .7rem; min-height: 44px; font-size: 1.1rem; font-weight: 700; text-decoration: none; }
+  .hv main { padding: clamp(.8rem, 3vw, 2.4rem); }
+  .hv h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hv main p { padding: 20vh 1rem; text-align: center; font-size: 1.3rem; font-weight: 600; }
+  .hv canvas { display: block; width: min(100%, 60rem); height: auto; margin: 0 auto 1.4rem; background: #fff; box-shadow: 0 14px 40px rgb(0 0 0 / .45); }
+</style>
