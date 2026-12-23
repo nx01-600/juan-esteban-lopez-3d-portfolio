@@ -1,0 +1,164 @@
+[
+ {
+  "pagina": 1,
+  "x": 0,
+  "y": 0,
+  "ancho": 1,
+  "alto": 1,
+  "titulo": "Así terminó. Lo que sigue es cómo se llegó.",
+  "imagen": "maqueta-1.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.2396,
+  "ancho": 0.86,
+  "alto": 0.516,
+  "titulo": "La manzana",
+  "imagen": "manzana.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.1408,
+  "y": 0.1296,
+  "ancho": 0.7184,
+  "alto": 0.736,
+  "titulo": "Reglas para ocupar el lote",
+  "imagen": "criterios.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.1296,
+  "ancho": 0.3665,
+  "alto": 0.1801,
+  "titulo": "1",
+  "imagen": "fase-1.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.3347,
+  "ancho": 0.3343,
+  "alto": 0.1801,
+  "titulo": "2",
+  "imagen": "fase-2.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.5398,
+  "ancho": 0.3261,
+  "alto": 0.1801,
+  "titulo": "3",
+  "imagen": "fase-3.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.7449,
+  "ancho": 0.1782,
+  "alto": 0.1801,
+  "titulo": "4",
+  "imagen": "fase-4.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.07,
+  "y": 0.2726,
+  "ancho": 0.86,
+  "alto": 0.4758,
+  "titulo": "Pensado a mano",
+  "imagen": "mano.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.0812,
+  "y": 0.1296,
+  "ancho": 0.8376,
+  "alto": 0.736,
+  "titulo": "Qué va en cada parte",
+  "imagen": "usos.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.1169,
+  "y": 0.1296,
+  "ancho": 0.7662,
+  "alto": 0.7619,
+  "titulo": "Bajo tierra",
+  "imagen": "parqueadero.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.1162,
+  "y": 0.1296,
+  "ancho": 0.7676,
+  "alto": 0.7619,
+  "titulo": "Planta comercial",
+  "imagen": "comercio.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.1155,
+  "y": 0.1296,
+  "ancho": 0.769,
+  "alto": 0.7619,
+  "titulo": "Planta de vivienda",
+  "imagen": "torres.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.1376,
+  "ancho": 0.86,
+  "alto": 0.3356,
+  "titulo": "Longitudinal",
+  "imagen": "corte-l.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.5398,
+  "ancho": 0.8311,
+  "alto": 0.3517,
+  "titulo": "Transversal",
+  "imagen": "corte-t.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.07,
+  "y": 0.1525,
+  "ancho": 0.86,
+  "alto": 0.3058,
+  "titulo": "Este",
+  "imagen": "este.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.07,
+  "y": 0.5647,
+  "ancho": 0.86,
+  "alto": 0.3018,
+  "titulo": "Oeste",
+  "imagen": "oeste.webp"
+ },
+ {
+  "pagina": 13,
+  "x": 0.07,
+  "y": 0.3094,
+  "ancho": 0.86,
+  "alto": 0.4021,
+  "titulo": "El edificio",
+  "imagen": "render.webp"
+ },
+ {
+  "pagina": 14,
+  "x": 0.07,
+  "y": 0.2585,
+  "ancho": 0.86,
+  "alto": 0.5375,
+  "titulo": "La maqueta",
+  "imagen": "maqueta-2.webp"
+ }
+]

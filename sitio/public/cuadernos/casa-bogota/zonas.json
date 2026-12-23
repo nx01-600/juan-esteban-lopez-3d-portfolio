@@ -1,0 +1,164 @@
+[
+ {
+  "pagina": 1,
+  "x": 0,
+  "y": 0,
+  "ancho": 1,
+  "alto": 1,
+  "titulo": "Así terminó. Lo que sigue es cómo se llegó.",
+  "imagen": "r-3.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.1296,
+  "ancho": 0.2278,
+  "alto": 0.1801,
+  "titulo": "Corazón social",
+  "imagen": "zona-11.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.3347,
+  "ancho": 0.2278,
+  "alto": 0.1801,
+  "titulo": "Casa jardín",
+  "imagen": "zona-21.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.5398,
+  "ancho": 0.2278,
+  "alto": 0.1801,
+  "titulo": "Casa flexible",
+  "imagen": "zona-31.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.7449,
+  "ancho": 0.2278,
+  "alto": 0.1801,
+  "titulo": "Cocina al centro",
+  "imagen": "zona-41.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.07,
+  "y": 0.3147,
+  "ancho": 0.6364,
+  "alto": 0.2,
+  "titulo": "Lo recto",
+  "imagen": "modelo-4.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.2936,
+  "y": 0.7364,
+  "ancho": 0.6364,
+  "alto": 0.1886,
+  "titulo": "Lo curvo",
+  "imagen": "modelo-7.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.2965,
+  "ancho": 0.86,
+  "alto": 0.428,
+  "titulo": "Primer nivel",
+  "imagen": "modelo-1.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.07,
+  "y": 0.2728,
+  "ancho": 0.86,
+  "alto": 0.4754,
+  "titulo": "Segundo nivel",
+  "imagen": "modelo-2.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.07,
+  "y": 0.1635,
+  "ancho": 0.86,
+  "alto": 0.694,
+  "titulo": "Planta del primer nivel",
+  "imagen": "planta-1.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.07,
+  "y": 0.1635,
+  "ancho": 0.86,
+  "alto": 0.694,
+  "titulo": "Planta del segundo nivel",
+  "imagen": "planta-2.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.1846,
+  "ancho": 0.86,
+  "alto": 0.2417,
+  "titulo": "Transversal",
+  "imagen": "corte-t.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.599,
+  "ancho": 0.8599,
+  "alto": 0.2333,
+  "titulo": "Longitudinal",
+  "imagen": "corte-l.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.1656,
+  "ancho": 0.86,
+  "alto": 0.2795,
+  "titulo": "Acceso",
+  "imagen": "sur.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.5755,
+  "ancho": 0.86,
+  "alto": 0.2803,
+  "titulo": "Volumen curvo",
+  "imagen": "norte.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.2187,
+  "ancho": 0.6364,
+  "alto": 0.2961,
+  "titulo": "Fachada principal",
+  "imagen": "r-1.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.2936,
+  "y": 0.6289,
+  "ancho": 0.6364,
+  "alto": 0.2961,
+  "titulo": "Desde el sendero",
+  "imagen": "r-2.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.07,
+  "y": 0.3272,
+  "ancho": 0.86,
+  "alto": 0.4001,
+  "titulo": "Desde el jardín",
+  "imagen": "r-4.webp"
+ }
+]

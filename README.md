@@ -1,0 +1,45 @@
+# Portafolio de Juan Esteban López: la sala 3D
+
+Un estudio de arquitectura en 3D con un cuaderno por proyecto. La página plana queda como respaldo en `/plana/`.
+
+## Verlo
+
+```bash
+cd sitio
+npm ci --ignore-scripts
+npm run dev      # desarrollo
+npm run build && npm run preview
+npm test         # matemática de la hoja y del libro
+```
+
+Requiere Node 22.12 o superior.
+
+## Cambiar el contenido
+
+| Qué | Dónde |
+|---|---|
+| Nombre, presentación, contacto, CV | `sitio/src/data/persona.ts` (el CV se activa al poner la ruta del PDF en `cv`) |
+| Páginas de un cuaderno en 3D | `sitio/public/cuadernos/<slug>/`: `p01.webp`..., `tapa.webp`, `contratapa.webp` (1600 x 1920) y `zonas.json` |
+| Textos y páginas de la versión plana | `sitio/src/data/<slug>.ts` |
+| Notas del pizarrón y espacio de la foto | `sitio/src/scripts/sala/notas.ts` |
+| Encuadres de cámara | `sitio/src/scripts/sala/camara.ts` |
+
+El número de páginas de `src/data/<slug>.ts` y el de `public/cuadernos/<slug>/` deben coincidir. El orden de `cuadernitos.ts` es el de `cuaderno_01` a `cuaderno_12` en el modelo.
+
+## Volver a hornear la sala
+
+Hace falta cuando cambia el modelo de Blender. Tarda unos 10 minutos en una RTX 5070 Ti portátil y no modifica el `.blend`.
+
+```bash
+blender -b --factory-startup --disable-autoexec sala.blend -P herramientas/hornear.py -- horno 1 384
+python herramientas/preparar_texturas.py horno sitio/public/sala
+```
+
+Prueba rápida: `-- horno_prueba 0.25 16`. Para repetir solo algunos atlas: variable `SOLO="objetos gundam"`.
+
+`hornear.py` despeja la mesa y la mitad izquierda del pizarrón, y borra las caras que ninguna toma ve. Si cambian las cámaras de `camara.ts`, hay que actualizar `EST` en ese script; si no, pueden verse huecos.
+
+## Licencias
+
+Figuras Gundam: CC BY-NC 4.0 (sin uso comercial), con crédito en el botón Créditos. Personajes de Bandai / Sunrise. Para quitarlas: borrar `gundam` de `GRUPOS` en `principal.ts`, su zona de clic y su crédito en `index.astro`.
+Materiales, planta y lámpara de brazo: Poly Haven, CC0.

@@ -1,0 +1,137 @@
+[
+ {
+  "pagina": 1,
+  "x": 0,
+  "y": 0,
+  "ancho": 1,
+  "alto": 1,
+  "titulo": "Así terminó. Lo que sigue es cómo se llegó.",
+  "imagen": "maqueta-4.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.2477,
+  "ancho": 0.86,
+  "alto": 0.5256,
+  "titulo": "Una plaza que ordena",
+  "imagen": "cubiertas.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.07,
+  "y": 0.2537,
+  "ancho": 0.86,
+  "alto": 0.5136,
+  "titulo": "Las canchas",
+  "imagen": "canchas.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.2304,
+  "ancho": 0.86,
+  "alto": 0.5343,
+  "titulo": "Unidad interior: el auditorio",
+  "imagen": "auditorio.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.07,
+  "y": 0.2433,
+  "ancho": 0.86,
+  "alto": 0.5343,
+  "titulo": "Unidad intermedia: el salón",
+  "imagen": "salon.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.07,
+  "y": 0.2433,
+  "ancho": 0.86,
+  "alto": 0.5343,
+  "titulo": "Unidad exterior: la pérgola",
+  "imagen": "pergola.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.07,
+  "y": 0.1296,
+  "ancho": 0.2829,
+  "alto": 0.1801,
+  "titulo": "Muro y cubierta",
+  "imagen": "detalle-1.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.07,
+  "y": 0.3347,
+  "ancho": 0.2268,
+  "alto": 0.1801,
+  "titulo": "Muro y ventana",
+  "imagen": "detalle-2.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.07,
+  "y": 0.5398,
+  "ancho": 0.2986,
+  "alto": 0.1801,
+  "titulo": "Anclaje de la silla",
+  "imagen": "detalle-3.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.07,
+  "y": 0.7449,
+  "ancho": 0.2634,
+  "alto": 0.1801,
+  "titulo": "Gradería",
+  "imagen": "detalle-4.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.2384,
+  "ancho": 0.86,
+  "alto": 0.5184,
+  "titulo": "Los ejes",
+  "imagen": "estructura.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.2493,
+  "ancho": 0.86,
+  "alto": 0.5224,
+  "titulo": "Planta",
+  "imagen": "planta.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.1296,
+  "ancho": 0.6163,
+  "alto": 0.3852,
+  "titulo": "Los módulos",
+  "imagen": "maqueta-3.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.3137,
+  "y": 0.5398,
+  "ancho": 0.6163,
+  "alto": 0.3852,
+  "titulo": "Las canchas",
+  "imagen": "maqueta-2.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.07,
+  "y": 0.1739,
+  "ancho": 0.86,
+  "alto": 0.6733,
+  "titulo": "La estructura a la vista",
+  "imagen": "maqueta-6.webp"
+ }
+]

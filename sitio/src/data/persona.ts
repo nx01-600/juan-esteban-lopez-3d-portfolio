@@ -1,0 +1,16 @@
+// Datos públicos de Juan Esteban: los usan la sala y la versión plana.
+export const persona = {
+  nombre: 'Juan Esteban López',
+  oficio: 'Estudiante de arquitectura',
+  presentacion: 'Estudio arquitectura en la Universidad Católica de Pereira. Guardo cada proyecto en un cuadernito, de la primera idea a la entrega final.',
+  ciudad: 'Pereira, Colombia',
+  hace: ['Diseño arquitectónico', 'Modelado 3D', 'Elaboración y ambientación de planos', 'Diagramación de láminas', 'Análisis urbano', 'Maquetería'],
+  vias: [
+    { nombre: 'Correo', texto: 'juan8.lopez@ucp.edu.co', href: 'mailto:juan8.lopez@ucp.edu.co' },
+    { nombre: 'WhatsApp', texto: '315 720 2037', href: 'https://wa.me/573157202037' },
+    { nombre: 'Instagram', texto: '@j.el05', href: 'https://www.instagram.com/j.el05/' },
+    { nombre: 'UNO A UNO', texto: '@unoauno.design', href: 'https://www.instagram.com/unoauno.design/' },
+  ],
+  /** Ruta del PDF cuando exista una versión publicable, por ejemplo '/cv.pdf'. */
+  cv: null as string | null,
+};

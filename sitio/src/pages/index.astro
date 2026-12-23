@@ -1,116 +1,214 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Tapa from '../components/Tapa.astro';
-import { cuadernitos } from '../data/cuadernitos';
-import render from '../assets/museo/render-exterior.webp';
-import forma1 from '../assets/museo/forma-1.webp';
-import forma3 from '../assets/museo/forma-3.webp';
-import forma5 from '../assets/museo/forma-5.webp';
-const filas = [
-  { id: 'universidad', nombre: 'Universidad', texto: 'Los proyectos de taller, del primer semestre al séptimo.' },
-  { id: 'unoauno', nombre: 'UNO A UNO', texto: 'Mis proyectos por fuera de la universidad: diseño, planos y renders.' },
-] as const;
-const sabe = ['Diseño arquitectónico', 'Modelado 3D', 'Elaboración y ambientación de planos', 'Diagramación de láminas', 'Análisis urbano', 'Maquetería'];
+import { cuadernitos, ETAPAS, type Etapa } from '../data/cuadernitos';
+import { persona } from '../data/persona';
+import type { ImageMetadata } from 'astro';
+import type { DatosCuaderno, Zona } from '../scripts/sala/tipos';
+
+// Las zonas ampliables reutilizan las imágenes grandes de la versión plana.
+const grandes = import.meta.glob<{ default: ImageMetadata }>('../assets/*/*.webp', { eager: true });
+const zonas = import.meta.glob<{ default: Zona[] }>('../../public/cuadernos/*/zonas.json', { eager: true });
+
+const datos: DatosCuaderno[] = cuadernitos.map((c) => {
+  const paginas = c.contenido!.paginas;
+  const n = paginas.length - 2;
+  const base = `/cuadernos/${c.slug}`;
+  return {
+    slug: c.slug, titulo: c.titulo, detalle: c.detalle, categoria: c.categoria,
+    hojas: [`${base}/tapa.webp`, ...Array.from({ length: n }, (_, i) => `${base}/p${String(i + 1).padStart(2, '0')}.webp`), `${base}/contratapa.webp`],
+    etapas: (Object.keys(ETAPAS) as Etapa[])
+      .map((e) => ({ nombre: ETAPAS[e], i: paginas.findIndex((p) => p.tipo === 'hoja' && p.etapa === e) }))
+      .filter((e) => e.i > 0),
+    zonas: zonas[`../../public/cuadernos/${c.slug}/zonas.json`].default.map((z) => {
+      const g = grandes[`../assets/${c.slug}/${z.imagen}`];
+      if (!g) throw new Error(`${c.slug}: falta la imagen ampliable ${z.imagen}`);
+      return { ...z, imagen: g.default.src };
+    }),
+  };
+});
+const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', nombre: 'UNO A UNO' }];
 ---
-<Base titulo="Juan Esteban López | Cuadernitos de arquitectura" descripcion="Portafolio de arquitectura de Juan Esteban López. Un cuadernito por proyecto, de la primera idea a la entrega final." clase="inicio">
-  <header class="ancho">
-    <a href="/" class="marca">Juan Esteban López</a>
-    <nav aria-label="Principal"><a href="#cuadernitos">Proyectos</a><a href="#contacto">Contacto</a></nav>
+<Base titulo="Juan Esteban López | Portafolio de arquitectura" descripcion="Portafolio de arquitectura de Juan Esteban López: un estudio en 3D con un cuaderno por proyecto, de la primera idea a la entrega final." clase="en-sala" imagen="/sala/afiche.webp">
+  <link slot="cabeza" rel="preload" as="image" href="/sala/afiche.webp" fetchpriority="high" />
+  <img class="afiche" src="/sala/afiche.webp" width="1600" height="900" alt="" fetchpriority="high" />
+  <canvas id="sala" aria-label="Estudio de arquitectura en 3D con un escritorio, una librería y un pizarrón" role="img"></canvas>
+  <div class="velo" aria-hidden="true"></div>
+
+  <header>
+    <a href="#pizarron" data-ir="pizarron" class="quien"><strong>{persona.nombre}</strong><span>{persona.oficio}</span></a>
+    <nav aria-label="Principal">
+      <a href="#libreria" data-ir="libreria">Proyectos</a>
+      <a href="#pizarron" data-ir="pizarron">Contacto</a>
+      <a href="/plana/" class="simple">Versión sin 3D</a>
+    </nav>
   </header>
-  <main>
-    <section class="hola ancho">
-      <div>
-        <h1><span>Mi nombre es</span> Juan Esteban López</h1>
-        <p>Estudio arquitectura en la Universidad Católica de Pereira. Guardo cada proyecto en un cuadernito, de la primera idea a la entrega final.</p>
-        <a class="boton" href="#cuadernitos">Ver los cuadernitos</a>
-      </div>
-      <a class="abierto" href="/cuadernitos/museo/" aria-label="Abrir el cuadernito del Museo de Historia y Cultura">
-        <span class="hoja pasos">{[forma1, forma3, forma5].map((f) => <Image src={f} alt="" width={440} loading="eager" />)}</span>
-        <span class="hoja"><Image src={render} alt="" widths={[480, 900, 1400]} sizes="(min-width: 900px) 50vw, 100vw" loading="eager" fetchpriority="high" /></span>
-      </a>
-    </section>
-    <div id="cuadernitos" class="mesa ancho">
-      {filas.map((f) => (
-        <section aria-labelledby={f.id}>
-          <div class="cab"><h2 id={f.id}>{f.nombre}</h2><p>{f.texto}</p></div>
-          <ul>
-            {cuadernitos.filter((c) => c.categoria === f.id).map((c) => (
-              <li>
-                {c.contenido
-                  ? <a class="cuaderno" href={`/cuadernitos/${c.slug}/`}><span class="dentro"></span><span class="cubierta"><Tapa c={c} /></span></a>
-                  : <div class="cuaderno espera"><span class="cubierta"><Tapa c={c} /></span><small>En preparación</small></div>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+  <p class="carga" role="status"><span>Preparando la sala</span></p>
+
+  <button type="button" class="flecha der" data-ir="libreria"><span>Librería</span><svg viewBox="0 0 48 16" aria-hidden="true"><path d="M0 8h46M39 1l7 7-7 7" /></svg></button>
+  <button type="button" class="flecha izq" data-ir="escritorio"><svg viewBox="0 0 48 16" aria-hidden="true"><path d="M48 8H2M9 1L2 8l7 7" /></svg><span>Escritorio</span></button>
+  <button type="button" class="abrir" id="abrir">Abrir el cuaderno</button>
+
+  <section class="lectura" aria-label="Cuaderno abierto">
+    <h1 id="titulo-cuaderno"></h1>
+    <div class="paso">
+      <button type="button" id="antes" aria-label="Página anterior"><svg viewBox="0 0 48 16" aria-hidden="true"><path d="M48 8H2M9 1L2 8l7 7" /></svg></button>
+      <span id="cuenta" class="mono" aria-live="polite"></span>
+      <button type="button" id="despues" aria-label="Página siguiente"><svg viewBox="0 0 48 16" aria-hidden="true"><path d="M0 8h46M39 1l7 7-7 7" /></svg></button>
     </div>
-    <section id="contacto" class="contacto">
-      <div class="ancho">
-        <div>
-          <h2>Hablemos</h2>
-          <ul class="vias">
-            <li><a href="mailto:juan8.lopez@ucp.edu.co">juan8.lopez@ucp.edu.co</a></li>
-            <li><a href="https://wa.me/573157202037">WhatsApp 315 720 2037</a></li>
-            <li><a href="https://www.instagram.com/j.el05/">Instagram @j.el05</a></li>
-            <li><a href="https://www.instagram.com/unoauno.design/">UNO A UNO @unoauno.design</a></li>
-            <li>Pereira, Colombia</li>
-          </ul>
-        </div>
-        <div><h3>Lo que hago</h3><ul>{sabe.map((s) => <li>{s}</li>)}</ul></div>
+    <div id="etapas" role="group" aria-label="Etapas del proyecto"></div>
+  </section>
+
+  <nav class="lista" aria-label="Cuadernos">
+    {grupos.map((g) => (
+      <div>
+        <h2>{g.nombre}</h2>
+        <ul>{datos.map((c, i) => c.categoria === g.id && <li><button type="button" data-cuaderno={i}>{c.titulo}</button></li>)}</ul>
       </div>
-      <p class="ancho credito">Diseño y desarrollo web: Nicolás Carreño Tascón</p>
-    </section>
-  </main>
+    ))}
+  </nav>
+
+  <section class="datos" aria-label="Contacto">
+    <h2>{persona.nombre}</h2>
+    <p>{persona.presentacion}</p>
+    <ul class="vias">{persona.vias.map((v) => <li><span class="mono">{v.nombre}</span><a href={v.href} rel="noopener">{v.texto}</a></li>)}</ul>
+    <p class="hace">{persona.hace.join(', ')}.</p>
+    <p class="mono">{persona.cv ? <a href={persona.cv}>Hoja de vida (PDF)</a> : 'Hoja de vida disponible pronto'}</p>
+  </section>
+
+  <button type="button" class="creditos-b" onclick="document.getElementById('creditos').showModal()">Créditos</button>
+  <div id="etiqueta" aria-hidden="true"><strong></strong><span class="mono"></span></div>
+
+  <dialog id="visor" aria-label="Imagen ampliada">
+    <div class="barra"><button type="button" id="acercar">Acercar</button><button type="button" data-cerrar>Cerrar</button></div>
+    <div class="marco"><img alt="" /></div>
+  </dialog>
+  <dialog id="creditos" aria-labelledby="creditos-t">
+    <h2 id="creditos-t">Créditos</h2>
+    <p>Sala y proyectos: Juan Esteban López. Diseño y desarrollo web: Nicolás Carreño Tascón.</p>
+    <p>Figuras: “ASW-G-01 Gundam Bael”, de 兰草茶 (@mostima0521), y “ASW-G-08 Gundam Barbatos 4th form”, de みそ太郎 (@nama_140), en Sketchfab, con licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es" rel="noopener">CC BY-NC 4.0</a>; se simplificaron para la web.</p>
+    <p>Planta, lámpara de brazo y materiales: Poly Haven, CC0.</p>
+    <button type="button" data-cerrar>Cerrar</button>
+  </dialog>
+
+  <noscript><p class="sin-js">La sala necesita JavaScript. <a href="/plana/">Ver los cuadernos sin 3D</a></p></noscript>
+  <script id="cuadernos-datos" type="application/json" is:inline set:html={JSON.stringify(datos).replaceAll('<', '\\u003c')} />
+  <script>import '../scripts/sala/principal.ts';</script>
 </Base>
-<style>
-  .ancho { width: min(1360px, 100% - clamp(2rem, 7vw, 7rem)); margin-inline: auto; }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
-  header a { text-decoration: none; padding: .6rem 0; }
-  .marca { font-weight: 700; }
-  nav { display: flex; gap: 1.6rem; }
-  nav a:hover { color: var(--terracota); }
 
-  .hola { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; min-height: min(680px, calc(100dvh - 90px)); padding: 1.5rem 0 4rem; }
-  h1 { font-size: clamp(2.7rem, 5.6vw, 5.4rem); font-weight: 800; color: var(--terracota); line-height: .98; letter-spacing: -.035em; }
-  h1 span { display: block; font-size: .36em; font-weight: 500; letter-spacing: -.01em; color: var(--grafito); margin-bottom: .5em; }
-  .hola p { font-size: clamp(1.05rem, 1.35vw, 1.25rem); max-width: 36ch; margin: 1.6rem 0 1.8rem; }
-  .boton { display: inline-block; background: var(--terracota); color: var(--papel); font-weight: 600; text-decoration: none; padding: .9rem 1.5rem; border-radius: 3px; }
-  .boton:hover { background: var(--grafito); }
-  .abierto { display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 2 / 1; rotate: -2deg; filter: drop-shadow(0 22px 26px rgb(47 46 43 / .24)); transition: rotate .4s; }
-  .abierto:hover { rotate: 0deg; }
-  .hoja { position: relative; overflow: hidden; background: var(--papel); border-radius: 0 5px 5px 0; }
-  .hoja.pasos { border-radius: 5px 0 0 5px; display: grid; align-content: space-evenly; justify-items: center; padding: 4%; }
-  .pasos img { width: 56%; mix-blend-mode: multiply; }
-  .hoja:not(.pasos) img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% center; }
-  .hoja::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgb(47 46 43 / .22), transparent 8%); }
-  .hoja.pasos::after { background: linear-gradient(to left, rgb(47 46 43 / .2), transparent 8%); }
+<style is:global>
+  html:has(.en-sala) { background: #0d0b0a; overflow: hidden; scroll-behavior: auto; }
+  .en-sala { --claro: #fff; color: var(--claro); height: 100dvh; overflow: hidden; }
+  .en-sala :focus-visible { outline-color: var(--claro); }
+  .afiche, #sala { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; }
+  .afiche { object-fit: cover; object-position: 45% center; filter: brightness(.62) saturate(.9); }
+  #sala { opacity: 0; transition: opacity 1.1s ease; touch-action: none; outline: 0; }
+  html.sala-lista #sala { opacity: 1; }
+  .velo { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(rgb(8 6 5 / .72), transparent 17%), radial-gradient(120% 90% at 50% 45%, transparent 62%, rgb(8 6 5 / .5)); }
+  html.mano #sala { cursor: pointer; }
+  html.lupa #sala { cursor: zoom-in; }
+  html.arrastra #sala { cursor: grabbing; }
 
-  .mesa { scroll-margin-top: 1rem; }
-  .mesa section { padding: 2.5rem 0 3.5rem; }
-  .cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.5rem; margin-bottom: 1.8rem; }
-  h2 { font-size: clamp(1.9rem, 3vw, 2.8rem); font-weight: 700; }
-  .cab p { color: var(--suave); }
-  .mesa ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 44%), 1fr)); gap: 3.2rem clamp(1rem, 2.4vw, 2.2rem); }
-  .cuaderno { display: block; position: relative; aspect-ratio: 1; perspective: 1400px; color: inherit; text-decoration: none; }
-  .cubierta { position: absolute; inset: 0; transform-origin: left center; transition: transform .55s cubic-bezier(.3, .7, .2, 1); box-shadow: 0 8px 20px rgb(47 46 43 / .2); border-radius: 2px 6px 6px 2px; }
-  .dentro { position: absolute; inset: 1.5% 1.5% 1.5% 0; background: repeating-linear-gradient(to right, transparent 0 calc(100% - 5px), rgb(47 46 43 / .12) calc(100% - 5px) calc(100% - 4px), transparent calc(100% - 4px)) var(--papel); border-radius: 0 5px 5px 0; box-shadow: 0 10px 22px rgb(47 46 43 / .2); }
-  a.cuaderno:is(:hover, :focus-visible) .cubierta { transform: rotateY(-28deg); }
-  .espera .cubierta { box-shadow: none; }
-  .espera :global(.tapa) { background: color-mix(in srgb, var(--barro) 30%, var(--arena)); color: #6E3520; }
-  .espera :global(.tapa::before) { background: rgb(154 74 44 / .3); }
-  .espera :global(.tapa.unoauno) { background: color-mix(in srgb, var(--piedra) 35%, var(--arena)); color: #4A463F; }
-  .espera small { position: absolute; top: calc(100% + .45rem); left: 0; font-size: .85rem; color: var(--suave); }
+  .en-sala header { position: fixed; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; padding: 1.35rem clamp(1.1rem, 2.6vw, 2.4rem); }
+  .en-sala header a { text-decoration: none; text-shadow: 0 1px 10px rgb(0 0 0 / .55); }
+  .quien strong { display: block; font-size: 1.22rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
+  .quien span { font-size: .92rem; }
+  .en-sala header nav { display: flex; gap: clamp(1rem, 2.2vw, 2.1rem); font-weight: 600; font-size: 1rem; }
+  .en-sala header nav a, .quien strong { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .3s; }
+  .en-sala header nav a { padding: .15rem 0 .3rem; }
+  .en-sala header a:hover, .quien:hover strong, [data-estacion='libreria'] header nav [data-ir='libreria'], [data-estacion='pizarron'] header nav [data-ir='pizarron'] { background-size: 100% 2px; }
+  .quien:hover { background: none; }
 
-  .contacto { background: var(--terracota); color: var(--papel); padding: 4.5rem 0 1.5rem; margin-top: 3rem; }
-  .contacto > div { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
-  .contacto h2 { font-size: clamp(2.6rem, 6vw, 5rem); margin-bottom: 1.4rem; }
-  .contacto h3 { font-size: 1.15rem; margin-bottom: .8rem; }
-  .vias { font-size: clamp(1.05rem, 1.7vw, 1.4rem); line-height: 1.9; }
-  .credito { margin-top: 4rem; font-size: .9rem; }
-  @media (max-width: 860px) {
-    .hola { grid-template-columns: minmax(0, 1fr); gap: 2.6rem; padding-top: 1.5rem; }
-    .contacto > div { grid-template-columns: 1fr; }
+  .carga { position: fixed; left: clamp(1.1rem, 2.6vw, 2.4rem); bottom: 2rem; width: min(260px, 60vw); font-weight: 600; transition: opacity .5s; }
+  .carga::after { content: ''; display: block; height: 2px; margin-top: .6rem; background: var(--claro); transform-origin: left; transform: scaleX(var(--carga, 0)); transition: transform .4s; }
+  html.sala-lista .carga { opacity: 0; visibility: hidden; }
+
+  /* Flechas: aparecen al acercar el mouse a ese borde; en táctil están siempre */
+  .flecha { position: fixed; top: 50%; translate: 0 -50%; display: flex; align-items: center; gap: .9rem; padding: 1.4rem clamp(1.1rem, 2.6vw, 2.4rem); font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; text-shadow: 0 1px 14px rgb(0 0 0 / .8); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; }
+  .en-sala svg { width: 48px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; filter: drop-shadow(0 1px 6px rgb(0 0 0 / .7)); }
+  .flecha.der { right: 0; transform: translateX(-14px); }
+  .flecha.izq { left: 0; transform: translateX(14px); }
+  html.sala-lista.borde-der:is([data-estacion='entrada'], [data-estacion='escritorio'], [data-estacion='pizarron']) .flecha.der,
+  html.sala-lista.borde-izq:is([data-estacion='libreria'], [data-estacion='pizarron']) .flecha.izq,
+  html.sala-lista:is([data-estacion='entrada'], [data-estacion='escritorio'], [data-estacion='pizarron']) .flecha.der:focus-visible,
+  html.sala-lista:is([data-estacion='libreria'], [data-estacion='pizarron']) .flecha.izq:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
+  html:is([data-estacion='lectura'], [data-estacion='libreria']) .flecha.der, html:is([data-estacion='lectura'], [data-estacion='entrada'], [data-estacion='escritorio']) .flecha.izq { visibility: hidden; }
+
+  .abrir { position: fixed; left: 50%; bottom: 2rem; translate: -50% 0; padding: .8rem 1.5rem; background: var(--claro); color: var(--grafito); font-weight: 700; border-radius: 3px; opacity: 0; visibility: hidden; transition: opacity .4s; }
+  .abrir:hover { background: var(--barro); }
+  html.sala-lista[data-estacion='escritorio'] .abrir { opacity: 1; visibility: visible; }
+
+  .lectura { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding: 2.6rem clamp(1.1rem, 2.6vw, 2.4rem) 1.1rem; background: linear-gradient(transparent, rgb(8 6 5 / .8) 60%); opacity: 0; visibility: hidden; transition: opacity .4s; pointer-events: none; }
+  html.sala-lista[data-estacion='lectura'] .lectura { opacity: 1; visibility: visible; }
+  .lectura > * { pointer-events: auto; }
+  .lectura h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; }
+  .paso { display: flex; align-items: center; gap: .6rem; }
+  .paso button { padding: .9rem .8rem; line-height: 0; }
+  .paso button:disabled { opacity: .3; cursor: default; }
+  #cuenta { min-width: 13ch; text-align: center; font-size: .95rem; }
+  #etapas { justify-self: end; display: flex; gap: .2rem; }
+  #etapas button { padding: .5rem .8rem; font-weight: 600; border-radius: 3px; }
+  #etapas button:hover { background: rgb(255 255 255 / .16); }
+  #etapas button[aria-current] { background: var(--claro); color: var(--grafito); }
+
+  .en-sala .lista { position: fixed; left: clamp(1.1rem, 2.6vw, 2.4rem); bottom: 1.6rem; display: flex; gap: 2.4rem; visibility: hidden; }
+  #etiqueta { position: fixed; left: 0; top: 0; width: max-content; max-width: 280px; margin: -5.2rem 0 0; transform: translateX(-50%); padding: .55rem .85rem .6rem; background: var(--claro); color: var(--grafito); border-radius: 3px; pointer-events: none; opacity: 0; transition: opacity .18s; line-height: 1.25; }
+  #etiqueta.ver { opacity: 1; }
+  #etiqueta strong { display: block; }
+  #etiqueta span { font-size: .82rem; color: var(--suave); }
+
+  .datos { position: fixed; inset: auto 0 0; max-height: 62dvh; overflow: auto; padding: 1.4rem 1.2rem 1.6rem; background: var(--papel); color: var(--grafito); visibility: hidden; transform: translateY(102%); transition: transform .5s cubic-bezier(.2, .8, .2, 1), visibility .5s; }
+  .datos h2 { color: var(--terracota); font-size: 1.6rem; font-weight: 800; margin-bottom: .5rem; }
+  .vias { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem 1.2rem; margin: 1.1rem 0; }
+  .vias span { display: block; font-size: .8rem; color: var(--suave); }
+  .vias a { font-weight: 600; font-size: .95rem; overflow-wrap: anywhere; }
+  .hace { margin-bottom: .8rem; }
+  .datos .mono { font-size: .85rem; }
+
+  .creditos-b { position: fixed; right: clamp(1.1rem, 2.6vw, 2.4rem); bottom: 1.3rem; padding: .4rem 0; font-size: .85rem; text-shadow: 0 1px 8px rgb(0 0 0 / .9); }
+  html:is([data-estacion='lectura'], [data-estacion='pizarron']) .creditos-b { visibility: hidden; }
+  #creditos { max-width: 34rem; margin: auto; border: 0; border-radius: 4px; padding: 1.8rem; background: var(--papel); color: var(--grafito); }
+  #creditos h2 { color: var(--terracota); margin-bottom: .8rem; }
+  #creditos p { margin-bottom: .9rem; }
+  #creditos button, #visor .barra button { padding: .6rem 1.2rem; border-radius: 3px; background: var(--terracota); color: var(--papel); font-weight: 600; }
+  #creditos::backdrop { background: rgb(8 6 5 / .6); }
+
+  #visor { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: var(--papel); color: var(--grafito); }
+  #visor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  #visor .barra { display: flex; justify-content: flex-end; gap: .5rem; padding: .6rem 1rem; }
+  #visor .marco { overflow: auto; display: grid; overscroll-behavior: contain; }
+  #visor img { margin: auto; max-width: 100%; max-height: calc(100dvh - 66px); cursor: zoom-in; }
+  #visor.cerca img { max-width: none; max-height: none; cursor: zoom-out; }
+  .sin-js { position: fixed; inset: auto 0 2rem; text-align: center; }
+
+  @media (pointer: coarse) {
+    html.sala-lista:is([data-estacion='entrada'], [data-estacion='escritorio'], [data-estacion='pizarron']) .flecha.der,
+    html.sala-lista:is([data-estacion='libreria'], [data-estacion='pizarron']) .flecha.izq { opacity: 1; transform: none; pointer-events: auto; }
+  }
+  @media (max-width: 800px) {
+    .en-sala header { padding: 1rem 1.1rem; align-items: center; }
+    html[data-estacion='pizarron'] .flecha { top: 13%; }
+    html[data-estacion='libreria'] .flecha { top: 13%; }
+    .quien strong { font-size: 1.05rem; }
+    .quien span, .simple { display: none; }
+    .flecha { font-size: 1.05rem; padding: 1rem; }
+    .flecha svg { width: 34px; }
+    .lectura { grid-template-columns: 1fr; justify-items: center; gap: .3rem; padding-bottom: .8rem; text-align: center; }
+    #etapas { justify-self: center; }
+    .en-sala .lista { inset: auto 0 0; max-height: 44dvh; overflow: auto; display: block; padding: 1rem 1.1rem 1.3rem; background: var(--papel); color: var(--grafito); transform: translateY(102%); transition: transform .5s cubic-bezier(.2, .8, .2, 1), visibility .5s; }
+    .en-sala .lista h2 { font-size: 1rem; color: var(--terracota); margin: .5rem 0 .2rem; }
+    .en-sala .lista button { padding: .5rem 0; font-weight: 600; text-align: left; }
+    html.sala-lista[data-estacion='libreria'] .en-sala .lista, html.sala-lista[data-estacion='pizarron'] .datos { visibility: visible; transform: none; }
+    html[data-estacion='libreria'] .creditos-b { visibility: hidden; }
+  }
+  /* Con teclado, la lista y los datos aparecen aunque la pantalla sea ancha */
+  html.sala-lista[data-estacion='libreria'] .en-sala .lista { visibility: visible; }
+  @media (min-width: 801px) {
+    .en-sala .lista { opacity: 0; pointer-events: none; padding: 1.1rem 1.3rem; background: rgb(8 6 5 / .82); }
+    .en-sala .lista:focus-within { opacity: 1; pointer-events: auto; }
+    .en-sala .lista h2 { font-size: 1rem; margin-bottom: .4rem; }
+    .en-sala .lista button { padding: .2rem 0; }
+    .datos { max-width: 420px; inset: auto auto 0 0; }
+    html.sala-lista[data-estacion='pizarron'] .datos { visibility: visible; }
+    html.sala-lista[data-estacion='pizarron'] .datos:focus-within { transform: none; }
   }
 </style>

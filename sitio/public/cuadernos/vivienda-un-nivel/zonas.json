@@ -1,0 +1,146 @@
+[
+ {
+  "pagina": 1,
+  "x": 0,
+  "y": 0,
+  "ancho": 1,
+  "alto": 1,
+  "titulo": "Así terminó. Lo que sigue es cómo se llegó.",
+  "imagen": "r-03.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.1452,
+  "y": 0.1296,
+  "ancho": 0.7097,
+  "alto": 0.7619,
+  "titulo": "Casa por capas",
+  "imagen": "axo.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.145,
+  "y": 0.1296,
+  "ancho": 0.71,
+  "alto": 0.7619,
+  "titulo": "Medir todo",
+  "imagen": "constructiva.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.1296,
+  "ancho": 0.327,
+  "alto": 0.3517,
+  "titulo": "Cimentación",
+  "imagen": "cimientos.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.5398,
+  "ancho": 0.4409,
+  "alto": 0.3517,
+  "titulo": "Cubierta",
+  "imagen": "vigas.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.1393,
+  "y": 0.1296,
+  "ancho": 0.7215,
+  "alto": 0.7619,
+  "titulo": "El techo",
+  "imagen": "cubiertas.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.114,
+  "y": 0.1296,
+  "ancho": 0.7719,
+  "alto": 0.7619,
+  "titulo": "Planta",
+  "imagen": "planta.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.07,
+  "y": 0.1852,
+  "ancho": 0.86,
+  "alto": 0.2405,
+  "titulo": "Transversal",
+  "imagen": "corte-t.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.07,
+  "y": 0.5944,
+  "ancho": 0.86,
+  "alto": 0.2425,
+  "titulo": "Longitudinal",
+  "imagen": "corte-l.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.1575,
+  "ancho": 0.86,
+  "alto": 0.2958,
+  "titulo": "Hacia la calle",
+  "imagen": "sur.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.5671,
+  "ancho": 0.86,
+  "alto": 0.297,
+  "titulo": "Hacia el jardín",
+  "imagen": "norte.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.1631,
+  "ancho": 0.86,
+  "alto": 0.2847,
+  "titulo": "Oriente",
+  "imagen": "oriente.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.5729,
+  "ancho": 0.86,
+  "alto": 0.2855,
+  "titulo": "Occidente",
+  "imagen": "occidente.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.2187,
+  "ancho": 0.6364,
+  "alto": 0.2961,
+  "titulo": "Hacia el jardín",
+  "imagen": "r-05b.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.2936,
+  "y": 0.6289,
+  "ancho": 0.6364,
+  "alto": 0.2961,
+  "titulo": "Hacia la cocina",
+  "imagen": "r-05.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.07,
+  "y": 0.3104,
+  "ancho": 0.86,
+  "alto": 0.4001,
+  "titulo": "La casa en su esquina",
+  "imagen": "r-06.webp"
+ }
+]

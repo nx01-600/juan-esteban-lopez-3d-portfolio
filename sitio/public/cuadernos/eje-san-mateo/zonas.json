@@ -1,0 +1,173 @@
+[
+ {
+  "pagina": 1,
+  "x": 0,
+  "y": 0,
+  "ancho": 1,
+  "alto": 1,
+  "titulo": "Así terminó. Lo que sigue es cómo se llegó.",
+  "imagen": "foto-08.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.4277,
+  "ancho": 0.86,
+  "alto": 0.1656,
+  "titulo": "Repartir el territorio",
+  "imagen": "sector.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.07,
+  "y": 0.2797,
+  "ancho": 0.6364,
+  "alto": 0.2351,
+  "titulo": "Los ejes",
+  "imagen": "masas-1.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.07,
+  "y": 0.5784,
+  "ancho": 0.86,
+  "alto": 0.2743,
+  "titulo": "El recorte",
+  "imagen": "masas-2.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.2048,
+  "ancho": 0.86,
+  "alto": 0.2011,
+  "titulo": "Forma",
+  "imagen": "masas-3.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.632,
+  "ancho": 0.86,
+  "alto": 0.1672,
+  "titulo": "Usos",
+  "imagen": "usos.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.07,
+  "y": 0.3393,
+  "ancho": 0.86,
+  "alto": 0.3424,
+  "titulo": "El modelo",
+  "imagen": "foto-12.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.07,
+  "y": 0.4024,
+  "ancho": 0.8599,
+  "alto": 0.2162,
+  "titulo": "Planta general",
+  "imagen": "planta.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.3064,
+  "y": 0.1439,
+  "ancho": 0.6236,
+  "alto": 0.1008,
+  "titulo": "El barrio",
+  "imagen": "corte-1.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.3064,
+  "y": 0.347,
+  "ancho": 0.6236,
+  "alto": 0.0976,
+  "titulo": "La plaza",
+  "imagen": "corte-2.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.3064,
+  "y": 0.55,
+  "ancho": 0.6236,
+  "alto": 0.1025,
+  "titulo": "La vivienda",
+  "imagen": "corte-3.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.3064,
+  "y": 0.753,
+  "ancho": 0.3842,
+  "alto": 0.172,
+  "titulo": "A lo ancho",
+  "imagen": "perfil.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.364,
+  "ancho": 0.86,
+  "alto": 0.293,
+  "titulo": "Plaza de la Memoria",
+  "imagen": "memoria.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.2218,
+  "ancho": 0.86,
+  "alto": 0.1672,
+  "titulo": "Longitudinal",
+  "imagen": "memoria-l.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.58,
+  "ancho": 0.86,
+  "alto": 0.2711,
+  "titulo": "Transversal",
+  "imagen": "memoria-t.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.2744,
+  "ancho": 0.6364,
+  "alto": 0.2404,
+  "titulo": "Calle nueva",
+  "imagen": "foto-10.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.2936,
+  "y": 0.6846,
+  "ancho": 0.6364,
+  "alto": 0.2404,
+  "titulo": "Desde arriba",
+  "imagen": "foto-11.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.07,
+  "y": 0.1792,
+  "ancho": 0.6364,
+  "alto": 0.3356,
+  "titulo": "Toda la pieza",
+  "imagen": "foto-05.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.3167,
+  "y": 0.54,
+  "ancho": 0.6133,
+  "alto": 0.385,
+  "titulo": "La plaza",
+  "imagen": "foto-04.webp"
+ }
+]

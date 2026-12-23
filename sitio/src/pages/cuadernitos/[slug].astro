@@ -16,7 +16,7 @@ const etapas = (Object.keys(ETAPAS) as Etapa[])
 ---
 <Base titulo={`${c.titulo} | Juan Esteban López`} descripcion={resumen} clase="lector">
   <header>
-    <a href="/#cuadernitos">Cuadernitos</a>
+    <a href="/plana/#cuadernitos">Cuadernitos</a>
     <nav aria-label="Etapas del proyecto">{etapas.map((e) => <a href={`#p${e.i}`} data-etapa={e.i}>{e.nombre}</a>)}</nav>
   </header>
   <main>

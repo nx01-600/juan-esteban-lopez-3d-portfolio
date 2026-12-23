@@ -1,0 +1,164 @@
+[
+ {
+  "pagina": 1,
+  "x": 0,
+  "y": 0,
+  "ancho": 1,
+  "alto": 1,
+  "titulo": "Así terminó. Lo que sigue es cómo se llegó.",
+  "imagen": "render.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.3407,
+  "ancho": 0.86,
+  "alto": 0.3137,
+  "titulo": "Dos mundos, un pasillo",
+  "imagen": "zonas.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.07,
+  "y": 0.3328,
+  "ancho": 0.86,
+  "alto": 0.471,
+  "titulo": "Quebrar y girar",
+  "imagen": "operaciones.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.1296,
+  "ancho": 0.2442,
+  "alto": 0.1801,
+  "titulo": "1",
+  "imagen": "paso-1.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.3347,
+  "ancho": 0.3223,
+  "alto": 0.1801,
+  "titulo": "2",
+  "imagen": "paso-2.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.5398,
+  "ancho": 0.4197,
+  "alto": 0.1801,
+  "titulo": "3",
+  "imagen": "paso-3.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.7449,
+  "ancho": 0.377,
+  "alto": 0.1801,
+  "titulo": "4",
+  "imagen": "paso-4.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.07,
+  "y": 0.2177,
+  "ancho": 0.86,
+  "alto": 0.5598,
+  "titulo": "Entre los árboles",
+  "imagen": "lugar.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.07,
+  "y": 0.2637,
+  "ancho": 0.86,
+  "alto": 0.4937,
+  "titulo": "Cómo se sostiene",
+  "imagen": "estructura.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.07,
+  "y": 0.2133,
+  "ancho": 0.86,
+  "alto": 0.5944,
+  "titulo": "Planta",
+  "imagen": "planta.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.1708,
+  "ancho": 0.86,
+  "alto": 0.2691,
+  "titulo": "Longitudinal",
+  "imagen": "corte-l.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.5715,
+  "ancho": 0.86,
+  "alto": 0.2882,
+  "titulo": "Transversal",
+  "imagen": "corte-t.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.3064,
+  "y": 0.1439,
+  "ancho": 0.6236,
+  "alto": 0.209,
+  "titulo": "Frontal",
+  "imagen": "frontal.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.3064,
+  "y": 0.4146,
+  "ancho": 0.6236,
+  "alto": 0.218,
+  "titulo": "Lateral",
+  "imagen": "lateral.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.3064,
+  "y": 0.6853,
+  "ancho": 0.6236,
+  "alto": 0.209,
+  "titulo": "Posterior",
+  "imagen": "posterior.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.2679,
+  "ancho": 0.41,
+  "alto": 0.4852,
+  "titulo": "La barra",
+  "imagen": "barra.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.52,
+  "y": 0.2679,
+  "ancho": 0.41,
+  "alto": 0.4852,
+  "titulo": "La heladería",
+  "imagen": "heladeria.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.07,
+  "y": 0.2658,
+  "ancho": 0.86,
+  "alto": 0.4893,
+  "titulo": "La maqueta",
+  "imagen": "maqueta-1.webp"
+ }
+]

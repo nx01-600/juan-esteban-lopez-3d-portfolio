@@ -1,0 +1,182 @@
+[
+ {
+  "pagina": 1,
+  "x": 0,
+  "y": 0,
+  "ancho": 1,
+  "alto": 1,
+  "titulo": "Así terminó. Lo que sigue es cómo se llegó.",
+  "imagen": "r-05.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.1296,
+  "ancho": 0.6136,
+  "alto": 0.3517,
+  "titulo": "Primer nivel",
+  "imagen": "axo-1.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.5398,
+  "ancho": 0.5694,
+  "alto": 0.3517,
+  "titulo": "Piso tipo",
+  "imagen": "axo-2.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.07,
+  "y": 0.2802,
+  "ancho": 0.86,
+  "alto": 0.4606,
+  "titulo": "Buscar la luz",
+  "imagen": "corte-pl.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.2621,
+  "ancho": 0.86,
+  "alto": 0.4969,
+  "titulo": "Estructura",
+  "imagen": "estructura.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.07,
+  "y": 0.2142,
+  "ancho": 0.41,
+  "alto": 0.5926,
+  "titulo": "La pieza",
+  "imagen": "escalera.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.52,
+  "y": 0.3054,
+  "ancho": 0.41,
+  "alto": 0.4102,
+  "titulo": "En el edificio",
+  "imagen": "corte-pe.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.07,
+  "y": 0.2045,
+  "ancho": 0.6364,
+  "alto": 0.3102,
+  "titulo": "Cielo raso",
+  "imagen": "cielo.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.5777,
+  "y": 0.5399,
+  "ancho": 0.3523,
+  "alto": 0.3851,
+  "titulo": "Redes",
+  "imagen": "redes.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.07,
+  "y": 0.2139,
+  "ancho": 0.41,
+  "alto": 0.5932,
+  "titulo": "Primer nivel",
+  "imagen": "planta-1.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.52,
+  "y": 0.2139,
+  "ancho": 0.41,
+  "alto": 0.5932,
+  "titulo": "Segundo nivel",
+  "imagen": "planta-2.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.3007,
+  "ancho": 0.86,
+  "alto": 0.4196,
+  "titulo": "Corte longitudinal",
+  "imagen": "corte-l.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.1296,
+  "ancho": 0.4833,
+  "alto": 0.3517,
+  "titulo": "Corte transversal",
+  "imagen": "corte-t.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.5398,
+  "ancho": 0.2876,
+  "alto": 0.3517,
+  "titulo": "Fachada",
+  "imagen": "fachada.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.297,
+  "ancho": 0.41,
+  "alto": 0.4271,
+  "titulo": "Primera imagen",
+  "imagen": "r-01.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.52,
+  "y": 0.297,
+  "ancho": 0.41,
+  "alto": 0.4271,
+  "titulo": "Con su calle",
+  "imagen": "r-06.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.07,
+  "y": 0.2884,
+  "ancho": 0.86,
+  "alto": 0.4778,
+  "titulo": "La sala",
+  "imagen": "r-08.webp"
+ },
+ {
+  "pagina": 13,
+  "x": 0.07,
+  "y": 0.2884,
+  "ancho": 0.86,
+  "alto": 0.4778,
+  "titulo": "La cocina",
+  "imagen": "r-07.webp"
+ },
+ {
+  "pagina": 14,
+  "x": 0.07,
+  "y": 0.297,
+  "ancho": 0.41,
+  "alto": 0.4271,
+  "titulo": "Dormitorio",
+  "imagen": "r-09.webp"
+ },
+ {
+  "pagina": 14,
+  "x": 0.52,
+  "y": 0.297,
+  "ancho": 0.41,
+  "alto": 0.4271,
+  "titulo": "Clóset integrado",
+  "imagen": "r-10.webp"
+ }
+]

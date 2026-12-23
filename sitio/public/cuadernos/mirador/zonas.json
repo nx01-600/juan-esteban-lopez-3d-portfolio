@@ -1,0 +1,164 @@
+[
+ {
+  "pagina": 1,
+  "x": 0,
+  "y": 0,
+  "ancho": 1,
+  "alto": 1,
+  "titulo": "Así terminó. Lo que sigue es cómo se llegó.",
+  "imagen": "lado.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.2581,
+  "ancho": 0.6364,
+  "alto": 0.2977,
+  "titulo": "Del cuaderno",
+  "imagen": "dibujo-1.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.6988,
+  "y": 0.5808,
+  "ancho": 0.2312,
+  "alto": 0.3442,
+  "titulo": "Del cuaderno",
+  "imagen": "dibujo-2.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.07,
+  "y": 0.1296,
+  "ancho": 0.288,
+  "alto": 0.1801,
+  "titulo": "El terreno",
+  "imagen": "sintesis.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.07,
+  "y": 0.3347,
+  "ancho": 0.288,
+  "alto": 0.1801,
+  "titulo": "Los ejes",
+  "imagen": "ejes.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.07,
+  "y": 0.5398,
+  "ancho": 0.2245,
+  "alto": 0.1801,
+  "titulo": "Otra salida",
+  "imagen": "ejes-2.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.07,
+  "y": 0.7449,
+  "ancho": 0.2261,
+  "alto": 0.1801,
+  "titulo": "El cubo",
+  "imagen": "cubo.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.2119,
+  "ancho": 0.5499,
+  "alto": 0.344,
+  "titulo": "De frente",
+  "imagen": "primero-1.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.3786,
+  "y": 0.5809,
+  "ancho": 0.5514,
+  "alto": 0.3441,
+  "titulo": "El camino",
+  "imagen": "primero-2.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.07,
+  "y": 0.2175,
+  "ancho": 0.6364,
+  "alto": 0.2973,
+  "titulo": "Antes",
+  "imagen": "pre-1.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.2936,
+  "y": 0.6265,
+  "ancho": 0.6364,
+  "alto": 0.2985,
+  "titulo": "Después",
+  "imagen": "pre-2.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.07,
+  "y": 0.2426,
+  "ancho": 0.6364,
+  "alto": 0.2973,
+  "titulo": "Desde arriba",
+  "imagen": "ante-1.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.2936,
+  "y": 0.6265,
+  "ancho": 0.6364,
+  "alto": 0.2985,
+  "titulo": "La llegada",
+  "imagen": "ante-2.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.07,
+  "y": 0.2286,
+  "ancho": 0.86,
+  "alto": 0.5379,
+  "titulo": "Dibujado a mano",
+  "imagen": "memoria.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.2117,
+  "ancho": 0.2982,
+  "alto": 0.1398,
+  "titulo": "Preanteproyecto",
+  "imagen": "pre-2.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.5808,
+  "ancho": 0.2982,
+  "alto": 0.1393,
+  "titulo": "Anteproyecto",
+  "imagen": "ante-1.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.4082,
+  "y": 0.2117,
+  "ancho": 0.5218,
+  "alto": 0.3266,
+  "titulo": "Entrega final",
+  "imagen": "cenital.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.2412,
+  "ancho": 0.86,
+  "alto": 0.5387,
+  "titulo": "Acceso, sendero, mirador",
+  "imagen": "lado.webp"
+ }
+]

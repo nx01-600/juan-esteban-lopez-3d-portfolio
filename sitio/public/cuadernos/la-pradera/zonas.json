@@ -1,0 +1,173 @@
+[
+ {
+  "pagina": 1,
+  "x": 0,
+  "y": 0,
+  "ancho": 1,
+  "alto": 1,
+  "titulo": "Así terminó. Lo que sigue es cómo se llegó.",
+  "imagen": "foto-06.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.1298,
+  "ancho": 0.5957,
+  "alto": 0.385,
+  "titulo": "Vías y quebrada",
+  "imagen": "foto-11.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.333,
+  "y": 0.54,
+  "ancho": 0.597,
+  "alto": 0.385,
+  "titulo": "Lo construido y lo verde",
+  "imagen": "foto-10.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.0701,
+  "y": 0.2522,
+  "ancho": 0.8598,
+  "alto": 0.5166,
+  "titulo": "Qué se conecta con qué",
+  "imagen": "relaciones.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.3427,
+  "ancho": 0.86,
+  "alto": 0.3356,
+  "titulo": "Las zonas",
+  "imagen": "zonas.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.07,
+  "y": 0.3299,
+  "ancho": 0.86,
+  "alto": 0.3352,
+  "titulo": "Los ejes",
+  "imagen": "ejes.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.07,
+  "y": 0.3313,
+  "ancho": 0.86,
+  "alto": 0.3324,
+  "titulo": "La propuesta urbana",
+  "imagen": "propuesta.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.3064,
+  "y": 0.1941,
+  "ancho": 0.6236,
+  "alto": 0.0499,
+  "titulo": "A lo largo del bulevar",
+  "imagen": "corte-a.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.3064,
+  "y": 0.4481,
+  "ancho": 0.6236,
+  "alto": 0.0491,
+  "titulo": "Por el parque lineal",
+  "imagen": "corte-b.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.3064,
+  "y": 0.7021,
+  "ancho": 0.6236,
+  "alto": 0.1247,
+  "titulo": "Por el anfiteatro",
+  "imagen": "corte-c.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.186,
+  "ancho": 0.86,
+  "alto": 0.6231,
+  "titulo": "Rotonda y anfiteatro",
+  "imagen": "plaza.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.184,
+  "ancho": 0.86,
+  "alto": 0.6271,
+  "titulo": "El piso también guía",
+  "imagen": "pisos.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.1561,
+  "ancho": 0.86,
+  "alto": 0.2986,
+  "titulo": "Longitudinal",
+  "imagen": "anfiteatro-l.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.5996,
+  "ancho": 0.86,
+  "alto": 0.2321,
+  "titulo": "Transversal",
+  "imagen": "anfiteatro-t.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.07,
+  "y": 0.1522,
+  "ancho": 0.86,
+  "alto": 0.7167,
+  "titulo": "La cubierta",
+  "imagen": "cubierta.webp"
+ },
+ {
+  "pagina": 13,
+  "x": 0.3064,
+  "y": 0.1439,
+  "ancho": 0.6236,
+  "alto": 0.2359,
+  "titulo": "Desde el anfiteatro",
+  "imagen": "foto-05.webp"
+ },
+ {
+  "pagina": 13,
+  "x": 0.3064,
+  "y": 0.4146,
+  "ancho": 0.6236,
+  "alto": 0.2318,
+  "titulo": "Parque de bolsillo",
+  "imagen": "foto-02.webp"
+ },
+ {
+  "pagina": 13,
+  "x": 0.3064,
+  "y": 0.6853,
+  "ancho": 0.6236,
+  "alto": 0.2324,
+  "titulo": "Plazoleta",
+  "imagen": "foto-04.webp"
+ },
+ {
+  "pagina": 14,
+  "x": 0.0702,
+  "y": 0.1999,
+  "ancho": 0.8597,
+  "alto": 0.6212,
+  "titulo": "La sustentación",
+  "imagen": "foto-09.webp"
+ }
+]

@@ -20,6 +20,7 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <Font cssVariable="--letra" preload />
     <Font cssVariable="--mono" />
+    <slot name="cabeza" />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class={clase}><slot /></body>

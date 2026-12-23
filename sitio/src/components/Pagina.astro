@@ -30,7 +30,7 @@ const nombre = p.tipo === 'hoja' ? `${ETAPAS[p.etapa]}: ${p.titulo}` : { tapa: '
       <p class="mono">{c.corto}, {c.categoria === 'unoauno' ? 'UNO A UNO' : c.detalle}</p>
       <div>
         {siguiente && <a class="sig" href={`/cuadernitos/${siguiente.slug}/`}>Siguiente: {siguiente.titulo}</a>}
-        <a class="sig" href="/#cuadernitos">Volver a los cuadernitos</a>
+        <a class="sig" href="/plana/#cuadernitos">Volver a los cuadernitos</a>
       </div>
     </div>
   )}

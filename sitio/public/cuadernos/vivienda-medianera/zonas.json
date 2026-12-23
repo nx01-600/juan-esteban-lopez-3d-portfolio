@@ -1,0 +1,128 @@
+[
+ {
+  "pagina": 1,
+  "x": 0,
+  "y": 0,
+  "ancho": 1,
+  "alto": 1,
+  "titulo": "Así terminó. Lo que sigue es cómo se llegó.",
+  "imagen": "r-comedor.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.2617,
+  "ancho": 0.86,
+  "alto": 0.4977,
+  "titulo": "Un jardín en la mitad",
+  "imagen": "axo.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.227,
+  "y": 0.1296,
+  "ancho": 0.546,
+  "alto": 0.7619,
+  "titulo": "La casa por capas",
+  "imagen": "explotada.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.3889,
+  "ancho": 0.86,
+  "alto": 0.2433,
+  "titulo": "Buscar la altura",
+  "imagen": "corte-pl.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.0763,
+  "y": 0.1296,
+  "ancho": 0.8474,
+  "alto": 0.7619,
+  "titulo": "El espacio social",
+  "imagen": "corte-pt.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.07,
+  "y": 0.2847,
+  "ancho": 0.86,
+  "alto": 0.4515,
+  "titulo": "Cómo se sostiene",
+  "imagen": "estructura.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.07,
+  "y": 0.1506,
+  "ancho": 0.41,
+  "alto": 0.7198,
+  "titulo": "Planta",
+  "imagen": "planta.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.52,
+  "y": 0.1515,
+  "ancho": 0.41,
+  "alto": 0.7179,
+  "titulo": "Cubierta",
+  "imagen": "cubiertas.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.1724,
+  "ancho": 0.86,
+  "alto": 0.266,
+  "titulo": "Longitudinal",
+  "imagen": "corte-l.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.5398,
+  "ancho": 0.6699,
+  "alto": 0.3517,
+  "titulo": "Transversal",
+  "imagen": "corte-t.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.07,
+  "y": 0.1818,
+  "ancho": 0.86,
+  "alto": 0.6573,
+  "titulo": "Fachada",
+  "imagen": "fachada.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.2597,
+  "ancho": 0.86,
+  "alto": 0.5351,
+  "titulo": "La cara de la casa",
+  "imagen": "r-fachada.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.07,
+  "y": 0.2984,
+  "ancho": 0.41,
+  "alto": 0.424,
+  "titulo": "Habitación principal",
+  "imagen": "r-habitacion.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.52,
+  "y": 0.2984,
+  "ancho": 0.41,
+  "alto": 0.424,
+  "titulo": "Baño",
+  "imagen": "r-bano.webp"
+ }
+]

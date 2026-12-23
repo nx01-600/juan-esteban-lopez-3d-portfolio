@@ -1,0 +1,299 @@
+[
+ {
+  "pagina": 1,
+  "x": 0,
+  "y": 0,
+  "ancho": 1,
+  "alto": 1,
+  "titulo": "Así terminó. Lo que sigue es cómo se llegó.",
+  "imagen": "render-exterior.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.1296,
+  "ancho": 0.4555,
+  "alto": 0.1801,
+  "titulo": "Ubicación",
+  "imagen": "lugar-1.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.3347,
+  "ancho": 0.4381,
+  "alto": 0.1801,
+  "titulo": "Nivel",
+  "imagen": "lugar-2.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.5398,
+  "ancho": 0.4555,
+  "alto": 0.1801,
+  "titulo": "Ingresos",
+  "imagen": "lugar-3.webp"
+ },
+ {
+  "pagina": 3,
+  "x": 0.07,
+  "y": 0.7449,
+  "ancho": 0.4294,
+  "alto": 0.1801,
+  "titulo": "Visuales",
+  "imagen": "lugar-4.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.0803,
+  "y": 0.2662,
+  "ancho": 0.5078,
+  "alto": 0.2445,
+  "titulo": "La estructura pintada es la marca del edificio",
+  "imagen": "identidad.webp"
+ },
+ {
+  "pagina": 4,
+  "x": 0.6294,
+  "y": 0.5072,
+  "ancho": 0.2972,
+  "alto": 0.3302,
+  "titulo": "Maqueta del corte por fachada",
+  "imagen": "maqueta-corte.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.1437,
+  "ancho": 0.41,
+  "alto": 0.1864,
+  "titulo": "1",
+  "imagen": "forma-1.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.52,
+  "y": 0.1418,
+  "ancho": 0.41,
+  "alto": 0.1902,
+  "titulo": "2",
+  "imagen": "forma-2.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.4134,
+  "ancho": 0.41,
+  "alto": 0.194,
+  "titulo": "3",
+  "imagen": "forma-3.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.52,
+  "y": 0.4134,
+  "ancho": 0.41,
+  "alto": 0.194,
+  "titulo": "4",
+  "imagen": "forma-4.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.07,
+  "y": 0.6874,
+  "ancho": 0.41,
+  "alto": 0.1932,
+  "titulo": "5",
+  "imagen": "forma-5.webp"
+ },
+ {
+  "pagina": 5,
+  "x": 0.52,
+  "y": 0.6912,
+  "ancho": 0.41,
+  "alto": 0.1856,
+  "titulo": "6",
+  "imagen": "forma-6.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.3064,
+  "y": 0.1439,
+  "ancho": 0.6036,
+  "alto": 0.375,
+  "titulo": "Sol",
+  "imagen": "sol.webp"
+ },
+ {
+  "pagina": 6,
+  "x": 0.3064,
+  "y": 0.55,
+  "ancho": 0.6236,
+  "alto": 0.2659,
+  "titulo": "Viento",
+  "imagen": "viento.webp"
+ },
+ {
+  "pagina": 7,
+  "x": 0.0702,
+  "y": 0.2187,
+  "ancho": 0.8596,
+  "alto": 0.5837,
+  "titulo": "Qué va en cada piso",
+  "imagen": "zonificacion.webp"
+ },
+ {
+  "pagina": 8,
+  "x": 0.2406,
+  "y": 0.2435,
+  "ancho": 0.5188,
+  "alto": 0.6815,
+  "titulo": "Cómo se recorre",
+  "imagen": "circulacion.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.2117,
+  "ancho": 0.2982,
+  "alto": 0.2616,
+  "titulo": "Esquema básico",
+  "imagen": "planta-a.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.07,
+  "y": 0.5808,
+  "ancho": 0.2982,
+  "alto": 0.2784,
+  "titulo": "Preanteproyecto",
+  "imagen": "planta-b.webp"
+ },
+ {
+  "pagina": 9,
+  "x": 0.4082,
+  "y": 0.2117,
+  "ancho": 0.5218,
+  "alto": 0.5023,
+  "titulo": "Entrega final",
+  "imagen": "planta-c.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.3064,
+  "y": 0.1941,
+  "ancho": 0.6236,
+  "alto": 0.164,
+  "titulo": "Esquema básico",
+  "imagen": "corte-a.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.3064,
+  "y": 0.4481,
+  "ancho": 0.45,
+  "alto": 0.2229,
+  "titulo": "Preanteproyecto",
+  "imagen": "corte-b.webp"
+ },
+ {
+  "pagina": 10,
+  "x": 0.3064,
+  "y": 0.7021,
+  "ancho": 0.4296,
+  "alto": 0.2229,
+  "titulo": "Entrega final",
+  "imagen": "corte-c.webp"
+ },
+ {
+  "pagina": 11,
+  "x": 0.07,
+  "y": 0.2786,
+  "ancho": 0.86,
+  "alto": 0.4638,
+  "titulo": "Planta de acceso",
+  "imagen": "planta-acceso.webp"
+ },
+ {
+  "pagina": 12,
+  "x": 0.07,
+  "y": 0.2873,
+  "ancho": 0.86,
+  "alto": 0.4463,
+  "titulo": "Corte longitudinal A-A",
+  "imagen": "corte-c.webp"
+ },
+ {
+  "pagina": 13,
+  "x": 0.07,
+  "y": 0.3355,
+  "ancho": 0.86,
+  "alto": 0.35,
+  "titulo": "Fachada frontal",
+  "imagen": "fachada.webp"
+ },
+ {
+  "pagina": 14,
+  "x": 0.07,
+  "y": 0.2773,
+  "ancho": 0.41,
+  "alto": 0.4664,
+  "titulo": "Corte por fachada",
+  "imagen": "corte-fachada.webp"
+ },
+ {
+  "pagina": 14,
+  "x": 0.52,
+  "y": 0.3366,
+  "ancho": 0.4099,
+  "alto": 0.3479,
+  "titulo": "Ensamble de la ventana",
+  "imagen": "detalle-ventana.webp"
+ },
+ {
+  "pagina": 15,
+  "x": 0.3064,
+  "y": 0.1439,
+  "ancho": 0.5136,
+  "alto": 0.2397,
+  "titulo": "Recepción",
+  "imagen": "render-recepcion.webp"
+ },
+ {
+  "pagina": 15,
+  "x": 0.3064,
+  "y": 0.4146,
+  "ancho": 0.5136,
+  "alto": 0.2397,
+  "titulo": "Sala tech",
+  "imagen": "render-sala.webp"
+ },
+ {
+  "pagina": 15,
+  "x": 0.3064,
+  "y": 0.6853,
+  "ancho": 0.5136,
+  "alto": 0.2397,
+  "titulo": "Archivo histórico",
+  "imagen": "render-archivo.webp"
+ },
+ {
+  "pagina": 16,
+  "x": 0.07,
+  "y": 0.2761,
+  "ancho": 0.6364,
+  "alto": 0.2386,
+  "titulo": "Desde la plaza",
+  "imagen": "maqueta-1.webp"
+ },
+ {
+  "pagina": 16,
+  "x": 0.2936,
+  "y": 0.6864,
+  "ancho": 0.6364,
+  "alto": 0.2386,
+  "titulo": "Bajo el voladizo",
+  "imagen": "maqueta-2.webp"
+ }
+]

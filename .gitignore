@@ -3,3 +3,5 @@ dist/
 .astro/
 .env*
 *.blend1
+horno/
+__pycache__/

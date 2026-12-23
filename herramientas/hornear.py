@@ -1,0 +1,344 @@
+"""Convierte la sala de López en una versión para la web: despeja la mesa, quita lo que ninguna
+cámara ve, hornea luz y color en atlas y exporta sala.glb. No modifica el .blend original.
+
+Uso: blender -b --factory-startup --disable-autoexec sala.blend -P hornear.py -- <salida> <escala> <muestras>
+  escala: 1 = definitivo (atlas de 4096), 0.25 = prueba rápida."""
+import bpy, bmesh, sys, os, math, time
+from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+
+SAL, ESC, MUE = (lambda a: (a[0], float(a[1]), int(a[2])))(sys.argv[sys.argv.index("--") + 1:])
+os.makedirs(SAL, exist_ok=True)
+S, D = bpy.context.scene, bpy.data.objects
+T0 = time.time()
+MESA = 0.75
+
+
+def log(*a):
+    print(f"[{time.time() - T0:5.0f}s]", *a, flush=True)
+
+
+def solo(objs):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+
+
+def caja(o):
+    p = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    return Vector(map(min, zip(*p))), Vector(map(max, zip(*p)))
+
+
+def quitar_sueltos(nombre, fuera):
+    """Borra las piezas sueltas de un objeto cuyo centro cumpla la condición."""
+    o = D[nombre]
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    vistos, borrar = set(), []
+    for f in bm.faces:
+        if f in vistos:
+            continue
+        isla, cola = [], [f]
+        vistos.add(f)
+        while cola:
+            g = cola.pop()
+            isla.append(g)
+            for v in g.verts:
+                for h in v.link_faces:
+                    if h not in vistos:
+                        vistos.add(h)
+                        cola.append(h)
+        p = [o.matrix_world @ v.co for g in isla for v in g.verts]
+        c = Vector((sum(map(min, zip(*[(q[i], q[i]) for q in p]))) if False else (min(q[i] for q in p) + max(q[i] for q in p)) / 2 for i in range(3)))
+        if fuera(c):
+            borrar += isla
+    bmesh.ops.delete(bm, geom=borrar, context="FACES")
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+def separar(o, materiales, nombre):
+    """Saca a un objeto nuevo las caras de ciertos materiales."""
+    idx = {i for i, s in enumerate(o.material_slots) if s.material and s.material.name in materiales}
+    if not any(p.material_index in idx for p in o.data.polygons):
+        return None
+    n = o.copy()
+    n.data = o.data.copy()
+    n.name = nombre
+    S.collection.objects.link(n)
+    for ob, dentro in ((o, False), (n, True)):
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f.material_index in idx) != dentro], context="FACES")
+        bm.to_mesh(ob.data)
+        bm.free()
+    return n
+
+
+# ---------- 1. Mesa y pizarrón
+for n in ("utiles", "rollos", "cuadernos"):
+    quitar_sueltos(n, lambda c: -1.2 < c.x < -0.12 and 0.70 < c.z < 1.0 and (c.y < -1.35 or (n == "rollos" and c.y < -0.5)))
+quitar_sueltos("papeles_pizarron", lambda c: c.x < 1.02)
+bpy.data.objects.remove(D["cuadernos"]) if not D["cuadernos"].data.polygons else None
+
+# ---------- 2. Materiales que no se hornean bien tal cual
+for m in bpy.data.materials:
+    if not m.node_tree:
+        continue
+    t = m.node_tree
+    for b in [x for x in t.nodes if x.type == "BSDF_PRINCIPLED"]:
+        e = b.inputs["Metallic"]
+        for l in list(e.links):
+            t.links.remove(l)
+        if m.name not in {"cromo", "acero", "acero_cepillado"}:
+            if e.default_value > 0 or m.name.startswith(("ph_desk", "gundam")):
+                e.default_value = 0
+                b.inputs["Roughness"].default_value = max(0.45, b.inputs["Roughness"].default_value)
+        if m.name != "vidrio_mesa":
+            b.inputs["Transmission Weight"].default_value = 0
+
+# ---------- 3. Grupos
+bpy.context.view_layer.update()
+mallas = [o for o in S.objects if o.type == "MESH"]
+for o in mallas:
+    if o.data.users > 1:
+        o.data = o.data.copy()
+    o.data.transform(o.matrix_world)
+    o.matrix_world = Matrix()
+    if not o.data.uv_layers:
+        o.data.uv_layers.new(name="UVMap")
+    while len(o.data.uv_layers) > 1:
+        o.data.uv_layers.remove(o.data.uv_layers[-1])
+    o.data.uv_layers[0].name = "UVMap"
+
+cuadernos = [o for o in mallas if o.name.startswith("cuaderno_")]
+vidrio = separar(D["escritorio"], {"vidrio_mesa", "canto_vidrio"}, "vidrio")
+METAL = {"cromo", "acero", "acero_cepillado"}
+metales = [m for m in (separar(o, METAL, "metal_" + o.name) for o in list(mallas) if o not in cuadernos and o.name != "exterior") if m]
+hojas = separar(D["ph_planta"], {"ph_potted_plant_01_leaves"}, "hojas")
+
+SALA = {"piso", "cielo_raso", "muro_fondo", "muro_derecho", "muro_entrada", "muro_ventanal", "puerta", "tapete", "ventanal", "persiana",
+        "mueble_bajo", "planera", "repisa_alta", "panel_repisas", "libreria", "repisa_1", "repisa_2", "repisa_3", "riel", "escritorio",
+        "luz_libreria", "luz_repisa", "rotulos", "cuadros"}
+PESO = {"cielo_raso": 0.35, "muro_entrada": 0.4, "muro_ventanal": 0.7, "piso": 0.8, "libreria": 1.8, "repisa_1": 1.6, "repisa_2": 1.8, "repisa_3": 1.8,
+        "rotulos": 5, "mueble_bajo": 1.4, "escritorio": 1.3, "papeles_pizarron": 4.5, "pizarron": 1.5, "computador": 2, "tapete": 1.1,
+        "maqueta_casa_blanco": 1.6, "maqueta_casa_madera": 1.6, "ph_lampara": 1.6}
+grupos = {"sala": [], "libros": [], "objetos": [], "gundam": [], "exterior": [D["exterior"]], "hojas": [hojas]}
+aparte = set(cuadernos) | set(metales) | {vidrio, hojas, D["exterior"]}
+for o in [o for o in S.objects if o.type == "MESH" and o not in aparte and len(o.data.polygons)]:
+    g = "gundam" if "gundam" in o.name else "libros" if o.name.startswith("libro_") else "sala" if o.name in SALA else "objetos"
+    grupos[g].append(o)
+
+if (b := D.get("gundam_bael")):
+    solo([b])
+    d = b.modifiers.new("d", "DECIMATE")
+    d.ratio = 0.4
+    bpy.ops.object.modifier_apply(modifier="d")
+
+# ---------- 4. Quitar lo que nunca se ve desde el recorrido guiado
+EST = [(0.30, -3.88, 1.55), (-0.50, -3.02, 1.46), (-0.52, -2.50, 1.36), (0.78, -1.95, 1.45), (0.98, -1.85, 1.42)]
+ojos = [Vector(p) for p in EST]
+ojos += [Vector(p) + Vector(d) for p in EST for d in ((.13, 0, .05), (-.13, 0, -.05), (0, .12, .08), (0, -.1, -.08))]
+ojos += [(Vector(EST[a]) + Vector(EST[b])) / 2 + Vector((0, 0, .08)) for a, b in ((0, 1), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (3, 4))]
+espejos = [Vector((p[0], p[1], 2 * MESA - p[2])) for p in EST[:3]]
+todos = [o for g in grupos.values() for o in g] + metales
+vs, fs = [], []
+for o in todos:
+    if o in (hojas, D["exterior"]) or o.name == "persiana":
+        continue
+    k = len(vs)
+    vs += [v.co.copy() for v in o.data.vertices]
+    fs += [[k + i for i in p.vertices] for p in o.data.polygons]
+bvh = BVHTree.FromPolygons(vs, fs)
+
+
+def libre(a, b):
+    d = b - a
+    L = d.length
+    return bvh.ray_cast(a, d / L, L - 0.0015)[0] is None
+
+
+def visible(p, me):
+    c, n = p.center, p.normal
+    if p.area > 0.05 and len(p.vertices) == 4:  # cara grande: rejilla, para no borrar algo que asoma por una esquina
+        q = [me.vertices[i].co for i in p.vertices]
+        r = [.03, .22, .41, .59, .78, .97]
+        pts = [q[0].lerp(q[1], u).lerp(q[3].lerp(q[2], u), v) + n * 0.0004 for u in r for v in r]
+    else:
+        pts = [c + n * 0.0004] + [c.lerp(me.vertices[i].co, 0.85) + n * 0.0004 for i in p.vertices]
+    for e in ojos:
+        if (e - c).dot(n) > 0 and any(libre(e, q) for q in pts):
+            return True
+    if c.z > MESA:
+        for m in espejos:
+            if (m - c).dot(n) > 0:
+                q = m.lerp(pts[0], (MESA + .001 - m.z) / (pts[0].z - m.z))
+                if -1.02 < q.x < -0.22 and -2.38 < q.y < -0.58 and libre(q, pts[0]):
+                    return True
+    return False
+
+
+antes = desp = 0
+for o in todos:
+    if o in (hojas, D["exterior"]) or o.name in {"persiana", "ventanal", "planta"}:  # hojas y láminas de una sola cara
+        continue
+    me = o.data
+    if o.name in {"piso", "cielo_raso"} or o.name.startswith("muro_"):  # del cascarón solo se quita lo que da hacia afuera
+        fuera = [p.index for p in me.polygons if not any((e - p.center).dot(p.normal) > 0 for e in ojos + espejos)]
+    else:
+        fuera = [p.index for p in me.polygons if not visible(p, me)]
+    antes += len(me.polygons)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in fuera], context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    desp += len(me.polygons)
+log("caras", antes, "->", desp)
+
+# ---------- 5. Cycles
+S.render.engine = "CYCLES"
+pr = bpy.context.preferences.addons["cycles"].preferences
+pr.compute_device_type = "OPTIX"
+pr.get_devices()
+for d in pr.devices:
+    d.use = d.type == "OPTIX"
+C = S.cycles
+C.device, C.samples, C.use_denoising, C.sample_clamp_indirect, C.max_bounces = "GPU", MUE, False, 4, 6
+S.render.image_settings.file_format = "PNG"
+vidrio.hide_render = True
+TAM = {"sala": 4096, "libros": 4096, "objetos": 4096, "gundam": 2048, "exterior": 1024, "hojas": 1024}
+listos = []
+for g, objs in grupos.items():
+    objs = [o for o in objs if o and len(o.data.polygons)]
+    if not objs:
+        continue
+    for o in objs:
+        a = o.data.attributes.new("peso", "FLOAT", "FACE")
+        a.data.foreach_set("value", [PESO.get(o.name, 1.0)] * len(o.data.polygons))
+    solo(objs)
+    if len(objs) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.object
+    o.name = o.data.name = "h_" + g
+    me = o.data
+    me.uv_layers["UVMap"].active_render = True
+    u = me.uv_layers.new(name="bake")
+    me.uv_layers.active = u
+    px = max(256, int(TAM[g] * ESC))
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0, area_weight=0, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    # Igual densidad de pixeles por metro, multiplicada por el peso de cada pieza
+    peso = me.attributes["peso"].data
+    uv = me.uv_layers["bake"].data
+    for p in me.polygons:
+        w = peso[p.index].value
+        if w != 1:
+            for i in p.loop_indices:
+                uv[i].uv *= w
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method="FRACTION", margin=2.5 / px, shape_method="AABB")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    listos.append((g, o, px))
+    log("uv", g, len(me.polygons), "caras")
+
+SOLO = os.environ.get("SOLO", "").split()  # repetir solo algunos atlas; los UV salen iguales en cada corrida
+for g, o, px in listos:
+    if SOLO and g not in SOLO:
+        continue
+    im = bpy.data.images.new("im_" + g, px, px, float_buffer=True)
+    cambios = []
+    for s in o.material_slots:
+        if not s.material:
+            continue
+        t = s.material.node_tree
+        for n in t.nodes:
+            n.select = False
+        n = t.nodes.new("ShaderNodeTexImage")
+        n.image = im
+        n.select = True
+        t.nodes.active = n
+        if g == "hojas":  # el recorte de la hoja lo hace la web con su propia máscara
+            b = next(x for x in t.nodes if x.type == "BSDF_PRINCIPLED")
+            sal = next(x for x in t.nodes if x.type == "OUTPUT_MATERIAL" and x.is_active_output)
+            t.links.new(b.outputs[0], sal.inputs[0])
+    solo([o])
+    bpy.ops.object.bake(type="COMBINED", pass_filter={"EMIT", "DIRECT", "INDIRECT", "COLOR", "DIFFUSE", "TRANSMISSION"}, use_clear=True, margin=6, margin_type="EXTEND")
+    im.save_render(os.path.join(SAL, g + ".png"), scene=S)
+    log("horneado", g, px)
+
+# ---------- 6. Reflejos y afiche de carga
+cam = D.new("cam_web", bpy.data.cameras.new("cam_web"))
+S.collection.objects.link(cam)
+S.camera = cam
+S.render.resolution_percentage = 100
+C.use_denoising = True
+C.samples = max(32, MUE // 2)
+for o in cuadernos:
+    o.hide_render = False
+vidrio.hide_render = False
+cam.location = EST[0]
+cam.rotation_euler = (Vector((0.10, -0.6, 1.20)) - Vector(EST[0])).to_track_quat("-Z", "Y").to_euler()
+cam.data.lens = 19
+S.render.resolution_x, S.render.resolution_y = 1600, 900
+S.render.filepath = os.path.join(SAL, "afiche.png")
+bpy.ops.render.render(write_still=True)
+vidrio.hide_render = True
+cam.data.type = "PANO"
+for sitio in (cam.data, getattr(cam.data, "cycles", None)):
+    if sitio and hasattr(sitio, "panorama_type"):
+        sitio.panorama_type = "EQUIRECTANGULAR"
+        break
+cam.location, cam.rotation_euler = (-0.1, -1.9, 1.2), (math.pi / 2, 0, 0)
+S.render.resolution_x, S.render.resolution_y = 1024, 512
+S.render.image_settings.file_format = "HDR"
+S.render.filepath = os.path.join(SAL, "entorno.hdr")
+bpy.ops.render.render(write_still=True)
+log("afiche y entorno")
+
+# ---------- 7. Exportar
+for m in bpy.data.images:
+    if m.name.startswith("potted_plant_01_leaves_alpha"):
+        S.render.image_settings.file_format = "PNG"
+        m.filepath_raw = os.path.join(SAL, "hojas_alfa.png")
+        m.file_format = "PNG"
+        m.save()
+liso = bpy.data.materials.new("horneado")
+for g, o, _ in listos:
+    if g == "hojas":  # conserva sus UV originales para la máscara, en el segundo canal
+        me = o.data
+        n = me.uv_layers.new(name="mascara")
+        for a, b in zip(n.data, me.uv_layers["UVMap"].data):
+            a.uv = b.uv
+    o.data.uv_layers.remove(o.data.uv_layers["UVMap"])
+    o.data.attributes.remove(o.data.attributes["peso"])
+    for a in [a.name for a in o.data.color_attributes]:
+        o.data.color_attributes.remove(o.data.color_attributes[a])
+    o.data.materials.clear()
+    o.data.materials.append(liso)
+if len(metales) > 1:
+    solo(metales)
+    bpy.ops.object.join()
+    metales = [bpy.context.object]
+metales[0].name = "metal"
+for o in cuadernos:  # pivote en el centro, para poder girarlos en el aire
+    a, b = caja(o)
+    c = (a + b) / 2
+    o.data.transform(Matrix.Translation(-c))
+    o.location = c
+    o.hide_render = False
+final = [o for _, o, _ in listos] + metales + cuadernos + [vidrio]
+vidrio.hide_render = False
+bpy.context.view_layer.update()
+solo(final)
+bpy.ops.export_scene.gltf(filepath=os.path.join(SAL, "sala.glb"), use_selection=True, export_image_format="WEBP", export_image_quality=82,
+                          export_animations=False, export_lights=False, export_cameras=False, export_draco_mesh_compression_enable=True,
+                          export_draco_mesh_compression_level=6, export_draco_position_quantization=14, export_draco_texcoord_quantization=14)
+tri = sum(len(p.vertices) - 2 for o in final for p in o.data.polygons)
+log("LISTO triangulos", tri, "glb KB", os.path.getsize(os.path.join(SAL, "sala.glb")) // 1024)
