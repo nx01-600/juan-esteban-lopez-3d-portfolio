@@ -29,13 +29,20 @@ h1, h2, h3 { line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
 .trazo { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
 
 /* Imagen ampliada: la comparten la sala y la versión sin 3D */
-#visor { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: var(--noche); color: #fff; }
+#visor { outline: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: var(--noche); color: #fff; }
 #visor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-#visor .barra { display: flex; justify-content: flex-end; align-items: center; gap: 2rem; padding: 1rem clamp(1.1rem, 2.6vw, 2.4rem); }
+#visor .barra { display: flex; justify-content: flex-end; align-items: center; gap: 1.4rem; padding: 1rem clamp(1.1rem, 2.6vw, 2.4rem); }
 #visor .barra p { margin-right: auto; font: 700 1.35rem/1.15 var(--titular); }
+#visor .zoom { display: flex; gap: .3rem; }
+#visor .zoom button { display: grid; place-items: center; width: 46px; height: 46px; font-size: 1.45rem; transition: color .15s ease, transform .16s ease-out; }
+#visor .zoom button:active { transform: scale(.94); }
+#visor .zoom button:disabled { opacity: .3; cursor: default; transform: none; }
+@media (hover: hover) { #visor .zoom button:not(:disabled):hover { color: var(--brasa); } }
 #visor .lienzo { overflow: auto; display: grid; overscroll-behavior: contain; padding: 0 clamp(.6rem, 2.6vw, 2.4rem) clamp(.6rem, 2.6vw, 2.4rem); }
 #visor img { margin: auto; max-width: 100%; max-height: calc(100dvh - 120px); background: var(--papel); cursor: zoom-in; }
 #visor.cerca img { max-width: none; max-height: none; cursor: zoom-out; }
+#visor.arrastra { cursor: grabbing; }
+#visor.arrastra img { cursor: inherit; }
 .mono { font-family: var(--mono); }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } @view-transition { navigation: none; } }

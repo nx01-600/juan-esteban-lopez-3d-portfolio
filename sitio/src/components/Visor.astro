@@ -1,0 +1,14 @@
+---
+/* Imagen ampliada. La lógica está en scripts/visor.ts */
+---
+<dialog id="visor" aria-label="Imagen ampliada" autofocus>
+  <div class="barra">
+    <p></p>
+    <div class="zoom">
+      <button type="button" data-zoom="-1" aria-label="Alejar"><svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16" /></svg></button>
+      <button type="button" data-zoom="1" aria-label="Acercar"><svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16" /></svg></button>
+    </div>
+    <button type="button" class="enlace" data-cerrar>Cerrar</button>
+  </div>
+  <div class="lienzo"><img alt="" draggable="false" /></div>
+</dialog>

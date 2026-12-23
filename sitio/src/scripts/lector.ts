@@ -1,4 +1,5 @@
 import { giroDeHoja, paginaDeHash, paginasDePliego, pliegoDePagina, totalPliegos } from './libro';
+import { ampliar, visor } from './visor';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const libro = $('#libro');
@@ -6,7 +7,6 @@ const paginas = [...libro.querySelectorAll<HTMLElement>('.pagina')];
 const [antes, despues] = [$<HTMLButtonElement>('#antes'), $<HTMLButtonElement>('#despues')];
 const cuenta = $('#cuenta');
 const pestanas = [...document.querySelectorAll<HTMLAnchorElement>('[data-etapa]')];
-const visor = $<HTMLDialogElement>('#visor');
 const total = paginas.length;
 const ultimo = totalPliegos(total) - 1;
 const ancho = matchMedia('(min-width: 900px) and (min-height: 480px)');
@@ -154,34 +154,18 @@ function soltar(e: PointerEvent) {
 libro.addEventListener('pointerup', soltar);
 libro.addEventListener('pointercancel', soltar);
 
-const lienzo = visor.querySelector<HTMLElement>('.lienzo')!;
-const grande = visor.querySelector<HTMLImageElement>('img')!;
 libro.addEventListener('click', (e) => {
   if (ignorarClic) { ignorarClic = false; e.preventDefault(); return; }
   const el = e.target as HTMLElement;
   if (el.closest('a')) return;
   const boton = el.closest<HTMLElement>('.ampliar');
   if (boton) {
-    grande.src = boton.dataset.grande!;
-    grande.alt = boton.dataset.alt!;
-    visor.querySelector('p')!.textContent = boton.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
-    acercar(false);
-    visor.showModal();
+    ampliar(boton.dataset.grande!, boton.dataset.alt!, boton.closest('figure')?.querySelector('figcaption')?.textContent ?? '');
     return;
   }
   if (!hojear()) return;
   const caja = libro.getBoundingClientRect();
   mover(e.clientX > caja.left + caja.width / 2 ? 1 : -1);
 }, true);
-
-function acercar(si: boolean, fx = 0.5, fy = 0.5) {
-  visor.classList.toggle('cerca', si);
-  $('#acercar').textContent = si ? 'Alejar' : 'Acercar';
-  if (si) lienzo.scrollTo(fx * grande.offsetWidth - lienzo.clientWidth / 2, fy * grande.offsetHeight - lienzo.clientHeight / 2);
-}
-$('#acercar').addEventListener('click', () => acercar(!visor.classList.contains('cerca')));
-grande.addEventListener('click', (e) => acercar(!visor.classList.contains('cerca'), e.offsetX / grande.offsetWidth, e.offsetY / grande.offsetHeight));
-$('#cerrar').addEventListener('click', () => visor.close());
-visor.addEventListener('close', () => grande.removeAttribute('src'));
 
 acomodar();

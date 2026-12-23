@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Visor from '../../components/Visor.astro';
 import Trazo from '../../components/Trazo.astro';
 import Pagina from '../../components/Pagina.astro';
 import { cuadernitos, ETAPAS, type Etapa } from '../../data/cuadernitos';
@@ -31,10 +32,7 @@ const etapas = (Object.keys(ETAPAS) as Etapa[])
     <span id="cuenta" aria-live="polite"></span>
     <button type="button" id="despues" aria-label="Página siguiente"><Trazo hacia="der" /></button>
   </div>
-  <dialog id="visor" aria-label="Imagen ampliada">
-    <div class="barra"><p></p><button type="button" class="enlace" id="acercar">Acercar</button><button type="button" class="enlace" id="cerrar">Cerrar</button></div>
-    <div class="lienzo"><img alt="" /></div>
-  </dialog>
+  <Visor />
   <script>import '../../scripts/lector.ts';</script>
 </Base>
 <style is:global>

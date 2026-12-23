@@ -1,3 +1,4 @@
+import { ampliar, visor } from '../visor';
 import {
   AgXToneMapping, Box3, CanvasTexture, Color, DoubleSide, Euler, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PlaneGeometry,
   PMREMGenerator, PointLight, Quaternion, Raycaster, Scene, SpotLight, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, EquirectangularReflectionMapping,
@@ -428,25 +429,8 @@ $('#abrir').addEventListener('click', () => leer());
 $('#ver-creditos').addEventListener('click', () => $<HTMLDialogElement>('#creditos').showModal());
 
 // Imagen ampliada
-const visor = $<HTMLDialogElement>('#visor');
-const grande = visor.querySelector('img')!;
-const marco = visor.querySelector<HTMLElement>('.lienzo')!;
-function acercar(si: boolean, fx = 0.5, fy = 0.5) {
-  visor.classList.toggle('cerca', si);
-  $('#acercar').textContent = si ? 'Alejar' : 'Acercar';
-  if (si) marco.scrollTo(fx * grande.offsetWidth - marco.clientWidth / 2, fy * grande.offsetHeight - marco.clientHeight / 2);
-}
-function ampliar(z: Zona) {
-  grande.src = z.imagen;
-  grande.alt = z.titulo ?? 'Imagen ampliada';
-  visor.querySelector('p')!.textContent = z.titulo ?? libro?.datos.titulo ?? '';
-  acercar(false);
-  visor.showModal();
-}
-$('#acercar').addEventListener('click', () => acercar(!visor.classList.contains('cerca')));
-grande.addEventListener('click', (e) => acercar(!visor.classList.contains('cerca'), e.offsetX / grande.offsetWidth, e.offsetY / grande.offsetHeight));
-visor.addEventListener('close', () => grande.removeAttribute('src'));
-document.querySelectorAll<HTMLElement>('dialog [data-cerrar]').forEach((b) => b.addEventListener('click', () => b.closest('dialog')!.close()));
+const verZona = (z: Zona) => ampliar(z.imagen, z.titulo ?? 'Imagen ampliada', z.titulo ?? libro?.datos.titulo ?? '');
+document.querySelectorAll<HTMLElement>('#creditos [data-cerrar]').forEach((b) => b.addEventListener('click', () => b.closest('dialog')!.close()));
 
 // ---------- Ratón, dedo y teclado
 const rayo = new Raycaster();
@@ -569,7 +553,7 @@ function clic(e: PointerEvent) {
   if (cam.estacion === 'lectura') {
     if (!t || !libro) { escritorio(); return; }
     const z = zonaDe(t.hoja, t.u, t.v);
-    if (z) ampliar(z);
+    if (z) verZona(z);
     else mover(t.hoja % 2 ? -1 : 1);
     return;
   }

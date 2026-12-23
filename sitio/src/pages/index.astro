@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Trazo from '../components/Trazo.astro';
+import Visor from '../components/Visor.astro';
 import { cuadernitos, ETAPAS, type Etapa } from '../data/cuadernitos';
 import { persona } from '../data/persona';
 import type { ImageMetadata } from 'astro';
@@ -98,10 +99,7 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
     <button type="button" class="enlace" id="ver-creditos">Créditos</button>
   </div>
 
-  <dialog id="visor" aria-label="Imagen ampliada">
-    <div class="barra"><p></p><button type="button" class="enlace" id="acercar">Acercar</button><button type="button" class="enlace" data-cerrar>Cerrar</button></div>
-    <div class="lienzo"><img alt="" /></div>
-  </dialog>
+  <Visor />
   <dialog id="creditos" aria-labelledby="creditos-t">
     <h2 id="creditos-t">Créditos</h2>
     <p>Sala y proyectos: Juan Esteban López. Diseño y desarrollo web: Nicolás Carreño Tascón.</p>
