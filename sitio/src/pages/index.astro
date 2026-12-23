@@ -77,21 +77,29 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
     <button type="button" class="enlace cerrar" data-ir="escritorio">Cerrar el cuaderno</button>
   </section>
 
-  <nav class="lista" aria-label="Cuadernos">
+  <p class="gesto" aria-hidden="true">Arrastra y pellizca para explorar</p>
+
+  <nav class="lista panel" aria-label="Cuadernos">
+    <button type="button" class="asa" aria-expanded="false">Lista de proyectos</button>
+    <div class="cuerpo">
     {grupos.map((g) => (
       <div>
         <h2>{g.nombre}</h2>
         <ul>{datos.map((c, i) => c.categoria === g.id && <li><button type="button" data-cuaderno={i}>{c.titulo}</button></li>)}</ul>
       </div>
     ))}
+    </div>
   </nav>
 
-  <section class="datos" aria-label="Sobre mí y contacto">
+  <section class="datos panel" aria-label="Sobre mí y contacto">
+    <button type="button" class="asa" aria-expanded="false">Leer en texto</button>
+    <div class="cuerpo">
     <h2>{persona.nombre}</h2>
     <p>{persona.presentacion}</p>
     <ul class="vias">{persona.vias.map((v) => <li><span>{v.nombre}</span><a href={v.href} rel="noopener">{v.texto}</a></li>)}</ul>
     <p>{persona.hace.join(', ')}.</p>
     <p>{persona.cv ? <a href={persona.cv}>Hoja de vida (PDF)</a> : 'Hoja de vida: muy pronto.'}</p>
+    </div>
   </section>
 
   <div class="pie">
@@ -164,7 +172,8 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
   .rotulo h1 { font-size: clamp(2.3rem, 4.4vw, 4.4rem); text-wrap: balance; font-weight: 700; line-height: .98; letter-spacing: -.022em; }
   .rotulo p { margin-top: .5rem; max-width: 62ch; font-size: clamp(1.02rem, 1.35vw, 1.28rem); font-weight: 600; line-height: 1.35; color: var(--humo); }
   .rotulo .boton { pointer-events: auto; flex: none; margin-bottom: .4rem; }
-  html[data-estacion='libreria'] .rotulo .boton { display: none; }
+  html[data-estacion='libreria']:not(.con-libro) .rotulo .boton { display: none; }
+  @media (hover: hover) and (pointer: fine) { html[data-estacion='libreria'] .rotulo .boton { display: none; } }
   @media (prefers-reduced-motion: no-preference) { .rotulo.cambia h1, .rotulo.cambia p { animation: entra .5s var(--sale); } /* on the shelf the title changes constantly: no animation */ html[data-estacion='libreria'] .rotulo.cambia :is(h1, p) { animation: none; } @keyframes entra { from { transform: translateY(.5em); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(-20% 0 -20% 0); } } }
 
   /* Preview of the project hovered on the shelf. With display: none the photos are not downloaded until the library is reached */
@@ -197,6 +206,8 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
 
   .en-sala .lista, .datos { position: fixed; background: var(--noche); color: #fff; visibility: hidden; }
   .lista h2, .datos h2 { font-weight: 700; letter-spacing: -.015em; }
+  .asa, .gesto { display: none; }
+  .panel .cuerpo { display: contents; }
   .vias { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.2rem; margin: 1.3rem 0; }
   .vias span { display: block; font-size: .95rem; font-weight: 600; color: var(--brasa); }
   .vias a { font-size: 1.12rem; font-weight: 700; text-underline-offset: .22em; text-decoration-thickness: 1.5px; }
@@ -236,11 +247,19 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
     .en-sala header nav { gap: 1.1rem; }
     .en-sala header nav .enlace { font-size: 1.02rem; }
     .en-sala header nav [data-ir='pizarron'] { display: none; }
-    html.sala-lista[data-estacion='libreria'] .vistas { display: none; }
     .rotulo > div { max-width: none; }
     .rotulo { display: block; padding-bottom: 4rem; }
     .rotulo .boton { margin: 1.1rem 0 0; }
-    html[data-estacion='libreria'] :is(.rotulo, .pie), html[data-estacion='pizarron'] .pie { visibility: hidden !important; }
+    html:is([data-estacion='libreria'], [data-estacion='pizarron']) .pie { visibility: hidden !important; }
+    /* Library: the tapped notebook shows its photo and title in a card at the bottom */
+    html[data-estacion='libreria'] { --foto: 38vw; --ficha: max(12.2rem, calc(var(--foto) * 1.1 + 2.2rem)); }
+    html.sala-lista[data-estacion='libreria'] .rotulo { z-index: 2; inset: auto 0 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; height: var(--ficha); padding: 1.1rem var(--lado) 1rem calc(var(--lado) + var(--foto) + 1rem); background: var(--noche); transform: translateY(102%); visibility: hidden; transition: transform .36s cubic-bezier(.32, .72, 0, 1), visibility .36s; }
+    html[data-estacion='libreria'] .rotulo h1 { font-size: 1.4rem; line-height: 1.04; }
+    html[data-estacion='libreria'] .rotulo p { margin-top: .35rem; font-size: .98rem; line-height: 1.28; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    html[data-estacion='libreria'] .rotulo .boton { margin: auto 0 0; }
+    html.sala-lista[data-estacion='libreria'] .vistas { z-index: 3; top: auto; bottom: calc(var(--ficha) - 1.1rem - var(--foto) * 1.1); width: var(--foto); aspect-ratio: 1 / 1.1; transform: translateY(calc(var(--ficha) * 1.02)); visibility: hidden; transition: transform .36s cubic-bezier(.32, .72, 0, 1), visibility .36s; }
+    .vistas img { box-shadow: none; }
+    html.sala-lista.con-libro[data-estacion='libreria'] :is(.rotulo, .vistas) { transform: none; visibility: visible; }
     .lectura { grid-template-columns: 1fr; justify-items: center; padding-bottom: .7rem; }
     .lectura h2 { font-size: 1.2rem; text-align: center; }
     .lectura .cerrar { justify-self: center; font-size: 1rem; }
@@ -248,10 +267,19 @@ const grupos = [{ id: 'universidad', nombre: 'Universidad' }, { id: 'unoauno', n
     #regla { width: 100%; height: 64px; }
     #regla button { font-size: .95rem; padding-inline: .4rem .3rem; }
     #regla button:nth-child(even), #regla button:nth-child(even):is(:hover, [aria-current]) { height: 64px; align-items: flex-start; padding-top: 2px; background-size: 1.5px 100%; }
-    .en-sala .lista, .datos { inset: auto 0 0; max-height: 56dvh; overflow: auto; padding: 1.6rem var(--lado) 1.8rem; transform: translateY(102%); transition: transform .7s var(--sale), visibility .7s; }
+    /* Bottom sheets: folded they leave only their handle, and the 3D room stays free */
+    .en-sala .panel { --asa: 4.1rem; inset: auto 0 0; transform: translateY(102%); transition: transform .42s cubic-bezier(.32, .72, 0, 1), visibility .42s; box-shadow: 0 -14px 40px rgb(0 0 0 / .45); }
+    .panel .asa { display: flex; align-items: center; justify-content: space-between; width: 100%; height: var(--asa); padding: .55rem var(--lado) 0; font: 700 1.2rem/1 var(--titular); text-align: left; color: #fff; touch-action: none; cursor: grab; }
+    .panel .asa::before { content: ''; position: absolute; top: .6rem; left: 50%; width: 42px; height: 4px; margin-left: -21px; background: var(--humo); opacity: .6; }
+    .panel .asa::after { content: ''; width: .62rem; height: .62rem; margin-right: .3rem; border: solid; border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); transition: transform .3s var(--sale); }
+    .panel.abierto .asa::after { transform: translateY(-3px) rotate(225deg); }
+    .panel .cuerpo { display: block; max-height: 58dvh; overflow: auto; overscroll-behavior: contain; padding: .7rem var(--lado) 1.8rem; }
+    .gesto { display: block; position: fixed; z-index: 1; left: 50%; bottom: 5.6rem; width: max-content; max-width: 88vw; padding: .75rem 1.1rem .6rem; font-size: 1.05rem; font-weight: 600; text-align: center; background: var(--noche); opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
+    html.gestos:is([data-estacion='libreria'], [data-estacion='pizarron']) .gesto { opacity: 1; transform: translate(-50%, 0); }
     .lista h2, .datos h2 { font-size: 2rem; margin-bottom: .4rem; }
     .lista div + div { margin-top: 1.5rem; }
-    .en-sala .lista button { width: 100%; min-height: 46px; padding-top: .3rem; font-size: 1.2rem; font-weight: 600; text-align: left; color: var(--humo); }
-    html.sala-lista[data-estacion='libreria'] .en-sala .lista, html.sala-lista[data-estacion='pizarron'] .datos { visibility: visible; transform: none; }
+    .en-sala .lista .cuerpo button { width: 100%; min-height: 46px; padding-top: .3rem; font-size: 1.2rem; font-weight: 600; text-align: left; color: var(--humo); }
+    html.sala-lista[data-estacion='libreria'] .en-sala .lista, html.sala-lista[data-estacion='pizarron'] .en-sala .datos { visibility: visible; transform: translateY(calc(100% - var(--asa))); }
+    html.sala-lista[data-estacion='libreria'] .en-sala .lista.abierto, html.sala-lista[data-estacion='pizarron'] .en-sala .datos.abierto { transform: none; }
   }
 </style>

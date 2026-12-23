@@ -77,6 +77,19 @@ lienzo.addEventListener('wheel', (e) => {
   cancelAnimationFrame(cuadro);
   poner(zoom * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.002), e.clientX, e.clientY);
 }, { passive: false });
+// Pinch: with two fingers the browser would zoom the whole page
+let dedos: { d: number; x: number; y: number } | null = null;
+const medir = (t: TouchList) => ({ d: Math.max(20, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)), x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+visor.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { e.preventDefault(); cancelAnimationFrame(cuadro); dedos = medir(e.touches); } }, { passive: false });
+visor.addEventListener('touchmove', (e) => {
+  if (!dedos || e.touches.length !== 2) return;
+  e.preventDefault();
+  const m = medir(e.touches);
+  lienzo.scrollBy(dedos.x - m.x, dedos.y - m.y);
+  poner(zoom * (m.d / dedos.d), m.x, m.y);
+  dedos = m;
+}, { passive: false });
+for (const fin of ['touchend', 'touchcancel'] as const) visor.addEventListener(fin, (e) => { if ((e as TouchEvent).touches.length < 2) dedos = null; });
 visor.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey) return;
   if (e.key === '+' || e.key === '=') llevar(zoom * PASO);

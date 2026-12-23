@@ -11,6 +11,7 @@ import { alAnimar, animar, frena, paso as pasoAnimaciones, quieto, suave } from 
 import { Camara, LUGAR, type Estacion } from './camara';
 import { Libro } from './libro3d';
 import { crearNotas, crearRotulos, enlaceEn } from './notas';
+import { plegar } from './panel';
 import { Paginas } from './texturas';
 import type { DatosCuaderno, Zona } from './tipos';
 import { crearVidrio } from './vidrio';
@@ -364,9 +365,20 @@ function rotularEstacion() {
   raiz.dataset.estacion = cam.estacion === 'contacto' ? 'pizarron' : cam.estacion;
   delete raiz.dataset.guia;
   raiz.dataset.borde = '';
-  $('#abrir').textContent = destino > 0 ? 'Seguir leyendo' : 'Abrir el cuaderno';
+  plegar();
+  if (tactil && (cam.estacion === 'libreria' || raiz.dataset.estacion === 'pizarron')) ensenarGestos();
+  $('#abrir').textContent = cam.estacion === 'libreria' ? 'Llevar a la mesa' : destino > 0 ? 'Seguir leyendo' : 'Abrir el cuaderno';
   rotular();
   if (cam.estacion !== 'lectura') history.replaceState(null, '', ['libreria', 'pizarron', 'contacto'].includes(cam.estacion) ? `#${cam.estacion}` : location.pathname);
+}
+
+/** Once per visit, a line that says how to move with the fingers. */
+let ensenado = false;
+function ensenarGestos() {
+  if (ensenado) return;
+  ensenado = true;
+  raiz.classList.add('gestos');
+  setTimeout(() => raiz.classList.remove('gestos'), 6500);
 }
 
 function ir(e: Estacion, dura?: number) {
@@ -384,7 +396,7 @@ const vistas = [...document.querySelectorAll('.vistas img')];
 function rotular() {
   const enRepisa = cam.estacion === 'libreria';
   const c = enRepisa ? cuadernos[senalado] : libro?.datos;
-  const [t, d] = c ? [c.titulo, enRepisa ? `${c.detalle}. ${c.resumen}` : c.resumen] : ['Doce proyectos', 'Acerca el mouse a un lomo para ver de qué trata y haz clic para llevarlo a la mesa.'];
+  const [t, d] = c ? [c.titulo, enRepisa ? `${c.detalle}. ${c.resumen}` : c.resumen] : ['Doce proyectos', tactil ? 'Toca un lomo para ver de qué trata.' : 'Acerca el mouse a un lomo para ver de qué trata y haz clic para llevarlo a la mesa.'];
   vistas.forEach((v, i) => v.classList.toggle('activo', enRepisa && i === senalado));
   if (t === rotulado) return;
   rotulado = t;
@@ -425,7 +437,7 @@ document.querySelectorAll<HTMLElement>('[data-ir]').forEach((b) => b.addEventLis
 document.querySelectorAll<HTMLElement>('[data-cuaderno]').forEach((b) => b.addEventListener('click', () => elegir(Number(b.dataset.cuaderno))));
 antesB.addEventListener('click', () => mover(-1));
 despuesB.addEventListener('click', () => mover(1));
-$('#abrir').addEventListener('click', () => leer());
+$('#abrir').addEventListener('click', () => { if (cam.estacion === 'libreria' && senalado >= 0) elegir(senalado); else leer(); });
 $('#ver-creditos').addEventListener('click', () => $<HTMLDialogElement>('#creditos').showModal());
 
 // Lightbox
@@ -475,6 +487,7 @@ function senalar(i: number) {
   };
   if (senalado >= 0) asomar(senalado, casa[senalado].x);
   senalado = i;
+  raiz.classList.toggle('con-libro', i >= 0);
   if (i >= 0) asomar(i, casa[i].x - 0.06);
   rotular();
 }
@@ -495,12 +508,32 @@ function mirarBajo(x: number, y: number) {
   raiz.classList.toggle('mano', mano);
 }
 
-type Agarre = { id: number; x: number; y: number; ux: number; uy: number; modo: 'nada' | 'hoja' | 'mirar'; desde: number; enLibro: boolean };
+type Agarre = { id: number; x: number; y: number; ux: number; uy: number; modo: 'nada' | 'hoja' | 'mirar' | 'sigue'; desde: number; enLibro: boolean; t: number; vx: number; vy: number };
+
+/** Fingers on the room. With two, `pinza` keeps their last distance and midpoint. */
+const dedos = new Map<number, { x: number; y: number }>();
+let pinza: { d: number; x: number; y: number } | null = null;
+const medirPinza = () => {
+  const [a, b] = [...dedos.values()];
+  return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+};
 lienzo.addEventListener('pointerdown', (e) => {
   if (e.button) return;
+  if (e.pointerType !== 'mouse') {
+    plegar();
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    cam.tocando = true;
+    if (dedos.size > 1) {
+      if (agarre?.modo === 'hoja') { raiz.classList.remove('arrastra'); pasarA(agarre.desde, 0.5); }
+      agarre = null;
+      pinza = dedos.size === 2 ? medirPinza() : null;
+      lienzo.setPointerCapture(e.pointerId);
+      return;
+    }
+  }
   apuntar(e.clientX, e.clientY);
   const enLibro = cam.estacion === 'lectura' && !cam.viajando && !!tocarLibro();
-  agarre = { id: e.pointerId, x: e.clientX, y: e.clientY, ux: e.clientX, uy: e.clientY, modo: 'nada', desde: destino, enLibro };
+  agarre = { id: e.pointerId, x: e.clientX, y: e.clientY, ux: e.clientX, uy: e.clientY, modo: 'nada', desde: destino, enLibro, t: e.timeStamp, vx: 0, vy: 0 };
   lienzo.setPointerCapture(e.pointerId);
 });
 addEventListener('pointermove', (e) => {
@@ -511,11 +544,21 @@ addEventListener('pointermove', (e) => {
     acercarBorde(e.clientX / innerWidth, e.clientY / innerHeight);
     pedir();
   }
+  if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinza && dedos.size === 2) {
+    const p = medirPinza();
+    cam.mover((p.x - pinza.x) / innerHeight, (p.y - pinza.y) / innerHeight);
+    cam.acercar(p.d / pinza.d, (p.x / innerWidth) * 2 - 1, 1 - (p.y / innerHeight) * 2);
+    pinza = p;
+    raiz.classList.remove('gestos');
+    pedir();
+    return;
+  }
   const g = agarre;
   if (!g || g.id !== e.pointerId) return;
   const [dx, dy] = [e.clientX - g.x, e.clientY - g.y];
   if (g.modo === 'nada' && Math.hypot(dx, dy) > 7) {
-    g.modo = g.enLibro && libro && Math.abs(dx) > Math.abs(dy) * 0.6 && cam.lente.aspect >= 0.85 ? 'hoja' : 'mirar';
+    g.modo = g.enLibro && libro && !cam.cerca && Math.abs(dx) > Math.abs(dy) * 0.6 && cam.lente.aspect >= 0.85 ? 'hoja' : 'mirar';
     if (g.modo === 'hoja') { pasando++; g.desde = Math.round(libro!.avance); }
   }
   if (g.modo === 'hoja' && libro) {
@@ -524,6 +567,12 @@ addEventListener('pointermove', (e) => {
     libro.torsion = limitar((g.y / innerHeight - 0.5) * 0.7 + (dy / innerHeight) * 0.9, -0.42, 0.42) * Math.sign(d || 1);
     raiz.classList.add('arrastra');
     pintarLibro();
+  } else if (e.pointerType !== 'mouse' && (g.modo === 'sigue' || g.modo === 'mirar') && (cam.estacion !== 'lectura' || cam.cerca)) {
+    const [mx, my, dt] = [(e.clientX - g.ux) / innerHeight, (e.clientY - g.uy) / innerHeight, Math.max(1, e.timeStamp - g.t) / 1000];
+    cam.mover(mx, my);
+    [g.vx, g.vy, g.t] = [0.5 * g.vx + (0.5 * mx) / dt, 0.5 * g.vy + (0.5 * my) / dt, e.timeStamp];
+    raiz.classList.remove('gestos');
+    pedir();
   } else if (g.modo === 'mirar' && cam.estacion !== 'lectura') {
     cam.arrastrar((e.clientX - g.ux) / innerWidth, (e.clientY - g.uy) / innerHeight);
     pedir();
@@ -531,6 +580,17 @@ addEventListener('pointermove', (e) => {
   [g.ux, g.uy] = [e.clientX, e.clientY];
 });
 function soltar(e: PointerEvent) {
+  dedos.delete(e.pointerId);
+  cam.tocando = dedos.size > 0;
+  if (e.pointerType !== 'mouse') pedir();
+  if (dedos.size === 2) pinza = medirPinza();
+  else if (pinza) {
+    // One finger stays down: it keeps moving the view, and lifting it is not a tap
+    pinza = null;
+    const [resto] = dedos;
+    if (resto) agarre = { id: resto[0], x: resto[1].x, y: resto[1].y, ux: resto[1].x, uy: resto[1].y, modo: 'sigue', desde: destino, enLibro: false, t: e.timeStamp, vx: 0, vy: 0 };
+    return;
+  }
   const g = agarre;
   if (!g || g.id !== e.pointerId) return;
   agarre = null;
@@ -539,12 +599,15 @@ function soltar(e: PointerEvent) {
   if (g.modo === 'hoja' && libro) {
     const d = libro.avance - g.desde;
     pasarA(Math.abs(d) > 0.16 ? g.desde + Math.sign(d) : g.desde, 0.7);
+  } else if (e.pointerType !== 'mouse' && (g.modo === 'sigue' || g.modo === 'mirar') && (cam.estacion !== 'lectura' || cam.cerca)) {
+    if (e.timeStamp - g.t < 60) cam.mover(limitar(g.vx, -3, 3) * 0.16, limitar(g.vy, -3, 3) * 0.16); // glides to a stop
   } else if (g.modo === 'mirar' && cam.estacion === 'lectura' && Math.abs(dx) > 45) mover(dx < 0 ? 1 : -1);
   else if (g.modo === 'nada' && e.type === 'pointerup') clic(e);
 }
 lienzo.addEventListener('pointerup', soltar);
 lienzo.addEventListener('pointercancel', soltar);
 
+let toqueVacio = 0;
 function clic(e: PointerEvent) {
   if (ocupado || cam.viajando) return;
   apuntar(e.clientX, e.clientY);
@@ -561,8 +624,19 @@ function clic(e: PointerEvent) {
   if (href) { if (href.startsWith('mailto:')) location.href = href; else open(href, '_blank', 'noopener'); return; }
   if (t) { leer(); return; }
   const c = cuadernoBajo();
-  if (c && (cam.estacion === 'libreria' || pila.includes(c.i))) { elegir(c.i); return; }
-  zonaClic()?.hacer();
+  if (c && (cam.estacion === 'libreria' || pila.includes(c.i))) {
+    // Without hover, the first tap shows the photo and title, and the second takes it to the desk
+    if (e.pointerType !== 'mouse' && cam.estacion === 'libreria' && c.i !== senalado) senalar(c.i);
+    else elegir(c.i);
+    return;
+  }
+  if (e.pointerType !== 'mouse') senalar(-1);
+  const z = zonaClic();
+  if (z) z.hacer();
+  else if (e.pointerType !== 'mouse') {
+    // Double tap where there is nothing to open: zoom in there, or back
+    if (e.timeStamp - toqueVacio < 340) { cam.acercar(cam.cerca ? 1 / cam.aumento : 2.2, punto.x, punto.y); pedir(); toqueVacio = 0; } else toqueVacio = e.timeStamp;
+  }
 }
 
 addEventListener('keydown', (e) => {
@@ -585,7 +659,9 @@ function medir() {
   pedir();
 }
 addEventListener('resize', medir);
-lienzo.addEventListener('pointerleave', () => { ultimoRaton = null; senalar(-1); });
+lienzo.addEventListener('pointerleave', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  ultimoRaton = null; senalar(-1); });
 lienzo.addEventListener('webglcontextlost', () => location.reload());
 
 // ---------- Start
