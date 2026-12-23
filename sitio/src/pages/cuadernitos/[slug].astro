@@ -1,0 +1,83 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pagina from '../../components/Pagina.astro';
+import { cuadernitos, ETAPAS, type Etapa } from '../../data/cuadernitos';
+
+export function getStaticPaths() {
+  const listos = cuadernitos.filter((c) => c.contenido);
+  return listos.map((c, i) => ({ params: { slug: c.slug }, props: { c, siguiente: listos.length > 1 ? listos[(i + 1) % listos.length] : undefined } }));
+}
+const { c, siguiente } = Astro.props;
+const { paginas, resumen } = c.contenido!;
+if (paginas.length % 2) throw new Error(`${c.slug}: el número de páginas debe ser par`);
+const etapas = (Object.keys(ETAPAS) as Etapa[])
+  .map((e) => ({ nombre: ETAPAS[e], i: paginas.findIndex((p) => p.tipo === 'hoja' && p.etapa === e) }))
+  .filter((e) => e.i > 0);
+---
+<Base titulo={`${c.titulo} | Juan Esteban López`} descripcion={resumen} clase="lector">
+  <header>
+    <a href="/#cuadernitos">Cuadernitos</a>
+    <nav aria-label="Etapas del proyecto">{etapas.map((e) => <a href={`#p${e.i}`} data-etapa={e.i}>{e.nombre}</a>)}</nav>
+  </header>
+  <main>
+    <div class="escena">
+      <div class="libro" id="libro">{paginas.map((p, i) => <Pagina c={c} p={p} i={i} siguiente={siguiente} />)}</div>
+    </div>
+  </main>
+  <div class="control">
+    <button type="button" id="antes" aria-label="Página anterior">←</button>
+    <span id="cuenta" class="mono" aria-live="polite"></span>
+    <button type="button" id="despues" aria-label="Página siguiente">→</button>
+  </div>
+  <dialog id="visor" aria-label="Imagen ampliada">
+    <div class="barra"><button type="button" id="acercar">Acercar</button><button type="button" id="cerrar">Cerrar</button></div>
+    <div class="lienzo"><img alt="" /></div>
+  </dialog>
+  <script>import '../../scripts/lector.ts';</script>
+</Base>
+<style is:global>
+  /* Sin JavaScript: columna de páginas */
+  .lector header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.5rem; align-items: center; padding: .7rem clamp(1rem, 3vw, 2rem); }
+  .lector header a { text-decoration: none; padding: .45rem 0; }
+  .lector header > a::before { content: '← '; }
+  .lector nav { display: flex; gap: .3rem; }
+  .lector nav a { padding: .45rem .8rem; border-radius: 3px; font-weight: 600; font-size: .95rem; }
+  .lector nav a:hover { background: rgb(207 142 110 / .3); }
+  .lector nav a[aria-current] { background: var(--terracota); color: var(--papel); }
+  .pagina { width: min(100%, 640px); aspect-ratio: 1; margin: 0 auto 1rem; }
+  html:not(.js) .control { display: none; }
+  .control { display: flex; justify-content: center; align-items: center; gap: 1.2rem; }
+  .control button { width: 44px; height: 44px; font-size: 1.3rem; border-radius: 50%; }
+  .control button:hover:not(:disabled) { background: rgb(207 142 110 / .35); }
+  .control button:disabled { opacity: .3; cursor: default; }
+  .control span { min-width: 9ch; text-align: center; font-size: .9rem; }
+
+  .js:has(.lector) { overflow: hidden; }
+  .js .lector { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+  .js .lector main { min-height: 0; min-width: 0; }
+  .js .control { padding: .3rem 0 .6rem; }
+
+  /* Celular: una página a la vez */
+  .deslizar .escena { height: 100%; }
+  .deslizar .libro { height: 100%; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .deslizar .pagina { flex: 0 0 100%; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; }
+
+  /* Computador: libro */
+  .hojear .escena { --alto: min(calc(100dvh - 128px), calc((100vw - 120px) / 2)); height: 100%; display: grid; place-items: center; perspective: 5200px; }
+  .hojear .libro { position: relative; height: var(--alto); width: calc(var(--alto) * 2); transform-style: preserve-3d; touch-action: pan-y; cursor: grab; user-select: none; }
+  .hojear .libro.arrastra, .hojear .libro.arrastra * { cursor: grabbing !important; }
+  .hojear .pagina { position: absolute; top: 0; width: 50%; height: 100%; aspect-ratio: auto; margin: 0; backface-visibility: hidden; box-shadow: 0 10px 30px rgb(47 46 43 / .16); }
+  .hojear .der { left: 50%; transform-origin: left center; border-radius: 0 5px 5px 0; }
+  .hojear .izq { left: 0; transform-origin: right center; border-radius: 5px 0 0 5px; }
+  .hojear .pagina:not(.tapa, .contratapa)::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  .hojear .der:not(.tapa)::after { background: linear-gradient(to right, rgb(47 46 43 / .17), transparent 7%); }
+  .hojear .izq:not(.contratapa)::after { background: linear-gradient(to left, rgb(47 46 43 / .17), transparent 7%); }
+
+  #visor { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: var(--papel); }
+  #visor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  #visor .barra { display: flex; justify-content: flex-end; gap: .5rem; padding: .6rem 1rem; }
+  #visor .barra button { padding: .55rem 1.1rem; border-radius: 3px; background: var(--terracota); color: var(--papel); font-weight: 600; }
+  #visor .lienzo { overflow: auto; display: grid; overscroll-behavior: contain; }
+  #visor img { margin: auto; max-width: 100%; max-height: calc(100dvh - 66px); cursor: zoom-in; }
+  #visor.cerca img { max-width: none; max-height: none; cursor: zoom-out; }
+</style>

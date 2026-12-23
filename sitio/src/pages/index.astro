@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Tapa from '../components/Tapa.astro';
+import { cuadernitos } from '../data/cuadernitos';
+import render from '../assets/museo/render-exterior.webp';
+import forma1 from '../assets/museo/forma-1.webp';
+import forma3 from '../assets/museo/forma-3.webp';
+import forma5 from '../assets/museo/forma-5.webp';
+const filas = [
+  { id: 'universidad', nombre: 'Universidad', texto: 'Los proyectos de taller, del primer semestre al séptimo.' },
+  { id: 'unoauno', nombre: 'UNO A UNO', texto: 'Mis proyectos por fuera de la universidad: diseño, planos y renders.' },
+] as const;
+const sabe = ['Diseño arquitectónico', 'Modelado 3D', 'Elaboración y ambientación de planos', 'Diagramación de láminas', 'Análisis urbano', 'Maquetería'];
+---
+<Base titulo="Juan Esteban López | Cuadernitos de arquitectura" descripcion="Portafolio de arquitectura de Juan Esteban López. Un cuadernito por proyecto, de la primera idea a la entrega final." clase="inicio">
+  <header class="ancho">
+    <a href="/" class="marca">Juan Esteban López</a>
+    <nav aria-label="Principal"><a href="#cuadernitos">Proyectos</a><a href="#contacto">Contacto</a></nav>
+  </header>
+  <main>
+    <section class="hola ancho">
+      <div>
+        <h1><span>Mi nombre es</span> Juan Esteban López</h1>
+        <p>Estudio arquitectura en la Universidad Católica de Pereira. Guardo cada proyecto en un cuadernito, de la primera idea a la entrega final.</p>
+        <a class="boton" href="#cuadernitos">Ver los cuadernitos</a>
+      </div>
+      <a class="abierto" href="/cuadernitos/museo/" aria-label="Abrir el cuadernito del Museo de Historia y Cultura">
+        <span class="hoja pasos">{[forma1, forma3, forma5].map((f) => <Image src={f} alt="" width={440} loading="eager" />)}</span>
+        <span class="hoja"><Image src={render} alt="" widths={[480, 900, 1400]} sizes="(min-width: 900px) 50vw, 100vw" loading="eager" fetchpriority="high" /></span>
+      </a>
+    </section>
+    <div id="cuadernitos" class="mesa ancho">
+      {filas.map((f) => (
+        <section aria-labelledby={f.id}>
+          <div class="cab"><h2 id={f.id}>{f.nombre}</h2><p>{f.texto}</p></div>
+          <ul>
+            {cuadernitos.filter((c) => c.categoria === f.id).map((c) => (
+              <li>
+                {c.contenido
+                  ? <a class="cuaderno" href={`/cuadernitos/${c.slug}/`}><span class="dentro"></span><span class="cubierta"><Tapa c={c} /></span></a>
+                  : <div class="cuaderno espera"><span class="cubierta"><Tapa c={c} /></span><small>En preparación</small></div>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <section id="contacto" class="contacto">
+      <div class="ancho">
+        <div>
+          <h2>Hablemos</h2>
+          <ul class="vias">
+            <li><a href="mailto:juan8.lopez@ucp.edu.co">juan8.lopez@ucp.edu.co</a></li>
+            <li><a href="https://wa.me/573157202037">WhatsApp 315 720 2037</a></li>
+            <li><a href="https://www.instagram.com/j.el05/">Instagram @j.el05</a></li>
+            <li><a href="https://www.instagram.com/unoauno.design/">UNO A UNO @unoauno.design</a></li>
+            <li>Pereira, Colombia</li>
+          </ul>
+        </div>
+        <div><h3>Lo que hago</h3><ul>{sabe.map((s) => <li>{s}</li>)}</ul></div>
+      </div>
+      <p class="ancho credito">Diseño y desarrollo web: Nicolás Carreño Tascón</p>
+    </section>
+  </main>
+</Base>
+<style>
+  .ancho { width: min(1360px, 100% - clamp(2rem, 7vw, 7rem)); margin-inline: auto; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+  header a { text-decoration: none; padding: .6rem 0; }
+  .marca { font-weight: 700; }
+  nav { display: flex; gap: 1.6rem; }
+  nav a:hover { color: var(--terracota); }
+
+  .hola { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; min-height: min(680px, calc(100dvh - 90px)); padding: 1.5rem 0 4rem; }
+  h1 { font-size: clamp(2.7rem, 5.6vw, 5.4rem); font-weight: 800; color: var(--terracota); line-height: .98; letter-spacing: -.035em; }
+  h1 span { display: block; font-size: .36em; font-weight: 500; letter-spacing: -.01em; color: var(--grafito); margin-bottom: .5em; }
+  .hola p { font-size: clamp(1.05rem, 1.35vw, 1.25rem); max-width: 36ch; margin: 1.6rem 0 1.8rem; }
+  .boton { display: inline-block; background: var(--terracota); color: var(--papel); font-weight: 600; text-decoration: none; padding: .9rem 1.5rem; border-radius: 3px; }
+  .boton:hover { background: var(--grafito); }
+  .abierto { display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 2 / 1; rotate: -2deg; filter: drop-shadow(0 22px 26px rgb(47 46 43 / .24)); transition: rotate .4s; }
+  .abierto:hover { rotate: 0deg; }
+  .hoja { position: relative; overflow: hidden; background: var(--papel); border-radius: 0 5px 5px 0; }
+  .hoja.pasos { border-radius: 5px 0 0 5px; display: grid; align-content: space-evenly; justify-items: center; padding: 4%; }
+  .pasos img { width: 56%; mix-blend-mode: multiply; }
+  .hoja:not(.pasos) img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% center; }
+  .hoja::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgb(47 46 43 / .22), transparent 8%); }
+  .hoja.pasos::after { background: linear-gradient(to left, rgb(47 46 43 / .2), transparent 8%); }
+
+  .mesa { scroll-margin-top: 1rem; }
+  .mesa section { padding: 2.5rem 0 3.5rem; }
+  .cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.5rem; margin-bottom: 1.8rem; }
+  h2 { font-size: clamp(1.9rem, 3vw, 2.8rem); font-weight: 700; }
+  .cab p { color: var(--suave); }
+  .mesa ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 44%), 1fr)); gap: 3.2rem clamp(1rem, 2.4vw, 2.2rem); }
+  .cuaderno { display: block; position: relative; aspect-ratio: 1; perspective: 1400px; color: inherit; text-decoration: none; }
+  .cubierta { position: absolute; inset: 0; transform-origin: left center; transition: transform .55s cubic-bezier(.3, .7, .2, 1); box-shadow: 0 8px 20px rgb(47 46 43 / .2); border-radius: 2px 6px 6px 2px; }
+  .dentro { position: absolute; inset: 1.5% 1.5% 1.5% 0; background: repeating-linear-gradient(to right, transparent 0 calc(100% - 5px), rgb(47 46 43 / .12) calc(100% - 5px) calc(100% - 4px), transparent calc(100% - 4px)) var(--papel); border-radius: 0 5px 5px 0; box-shadow: 0 10px 22px rgb(47 46 43 / .2); }
+  a.cuaderno:is(:hover, :focus-visible) .cubierta { transform: rotateY(-28deg); }
+  .espera .cubierta { box-shadow: none; }
+  .espera :global(.tapa) { background: color-mix(in srgb, var(--barro) 30%, var(--arena)); color: #6E3520; }
+  .espera :global(.tapa::before) { background: rgb(154 74 44 / .3); }
+  .espera :global(.tapa.unoauno) { background: color-mix(in srgb, var(--piedra) 35%, var(--arena)); color: #4A463F; }
+  .espera small { position: absolute; top: calc(100% + .45rem); left: 0; font-size: .85rem; color: var(--suave); }
+
+  .contacto { background: var(--terracota); color: var(--papel); padding: 4.5rem 0 1.5rem; margin-top: 3rem; }
+  .contacto > div { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .contacto h2 { font-size: clamp(2.6rem, 6vw, 5rem); margin-bottom: 1.4rem; }
+  .contacto h3 { font-size: 1.15rem; margin-bottom: .8rem; }
+  .vias { font-size: clamp(1.05rem, 1.7vw, 1.4rem); line-height: 1.9; }
+  .credito { margin-top: 4rem; font-size: .9rem; }
+  @media (max-width: 860px) {
+    .hola { grid-template-columns: minmax(0, 1fr); gap: 2.6rem; padding-top: 1.5rem; }
+    .contacto > div { grid-template-columns: 1fr; }
+  }
+</style>

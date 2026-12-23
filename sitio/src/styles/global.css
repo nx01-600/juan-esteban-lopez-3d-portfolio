@@ -1,0 +1,17 @@
+:root {
+  --arena: #EEE9E1; --papel: #FAF7F2; --grafito: #2F2E2B; --terracota: #9A4A2C; --barro: #CF8E6E; --piedra: #B5A28A;
+  --suave: #5F5A52;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--arena); color: var(--grafito); font-family: var(--letra); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body, h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+body { line-height: 1.5; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3 { line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
+.mono { font-family: var(--mono); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

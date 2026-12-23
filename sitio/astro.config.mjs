@@ -1,0 +1,10 @@
+// @ts-check
+import { defineConfig, fontProviders } from 'astro/config';
+
+export default defineConfig({
+  site: 'https://portafolio-juan-esteban-lopez-arquitecto.vercel.app',
+  fonts: [
+    { provider: fontProviders.google(), name: 'Archivo', cssVariable: '--letra', weights: ['400 800'], styles: ['normal'], subsets: ['latin'], fallbacks: ['Arial', 'sans-serif'] },
+    { provider: fontProviders.google(), name: 'IBM Plex Mono', cssVariable: '--mono', weights: [400, 500], styles: ['normal'], subsets: ['latin'], fallbacks: ['ui-monospace', 'monospace'] },
+  ],
+});

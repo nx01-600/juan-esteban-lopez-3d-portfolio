@@ -1,0 +1,101 @@
+---
+import { ETAPAS, type Cuadernito, type Pagina } from '../data/cuadernitos';
+import Figura from './Figura.astro';
+import Tapa from './Tapa.astro';
+interface Props { c: Cuadernito; p: Pagina; i: number; siguiente?: Cuadernito }
+const { c, p, i, siguiente } = Astro.props;
+const k = c.contenido!;
+const nombre = p.tipo === 'hoja' ? `${ETAPAS[p.etapa]}: ${p.titulo}` : { tapa: 'Tapa', contratapa: 'Contratapa', ficha: 'Ficha del proyecto', imagen: 'Resultado' }[p.tipo];
+---
+<section class:list={['pagina', p.tipo, i % 2 ? 'izq' : 'der']} id={`p${i}`} aria-label={`Página ${i}. ${nombre}`} data-i={i}>
+  {p.tipo === 'tapa' && <Tapa c={c} nivel="h1" />}
+  {p.tipo === 'imagen' && <Figura f={p.figura} />}
+  {p.tipo === 'ficha' && (
+    <div class="cuerpo">
+      <h2>{c.titulo}</h2>
+      <p class="resumen">{k.resumen}</p>
+      {k.parrafos.map((t) => <p>{t}</p>)}
+      <dl>{k.ficha.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+    </div>
+  )}
+  {p.tipo === 'hoja' && (
+    <div class="cuerpo">
+      <h2>{p.titulo}</h2>
+      {p.texto && <p>{p.texto}</p>}
+      <div class:list={['figuras', p.disposicion]}>{p.figuras.map((f) => <Figura f={f} />)}</div>
+    </div>
+  )}
+  {p.tipo === 'contratapa' && (
+    <div class="cuerpo">
+      <p class="mono">{c.corto}, {c.categoria === 'unoauno' ? 'UNO A UNO' : c.detalle}</p>
+      <div>
+        {siguiente && <a class="sig" href={`/cuadernitos/${siguiente.slug}/`}>Siguiente: {siguiente.titulo}</a>}
+        <a class="sig" href="/#cuadernitos">Volver a los cuadernitos</a>
+      </div>
+    </div>
+  )}
+  {p.tipo === 'ficha' || p.tipo === 'hoja' ? <span class="folio mono" aria-hidden="true">{i}</span> : null}
+  <span class="sombra" aria-hidden="true"></span>
+</section>
+<style>
+  .pagina { --t: max(13px, 2.55cqw); --t-pie: max(12px, 2.3cqw); position: relative; container-type: size; background: var(--papel); }
+  .cuerpo { position: absolute; inset: 0; padding: 7cqw 7cqw 9cqw; display: flex; flex-direction: column; font-size: var(--t); }
+  h2 { font-size: max(21px, 5.6cqw); font-weight: 700; color: var(--terracota); margin-bottom: 2.5cqw; }
+  .cuerpo > p { max-width: 58ch; margin-bottom: 2.2cqw; }
+  .resumen { font-size: 1.3em; line-height: 1.3; font-weight: 600; }
+  dl { margin-top: auto; }
+  dl div { display: grid; grid-template-columns: 30% 1fr; gap: 1em; padding: .5em 0; border-top: 1px solid var(--piedra); }
+  dt { color: var(--suave); }
+  .folio { position: absolute; bottom: 3.4cqw; font-size: 12px; color: var(--suave); }
+  .izq .folio { left: 7cqw; } .der .folio { right: 7cqw; }
+
+  .figuras { flex: 1; min-height: 0; display: grid; gap: 3cqw 4cqw; }
+  .una { grid-template: minmax(0, 1fr) / 1fr; }
+  .una :global(figure) { justify-content: center; }
+  .una :global(img) { object-position: center; }
+  .dos { grid-template: repeat(2, minmax(0, 1fr)) / 1fr; }
+  .par { grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); }
+  .cuatro { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+  .seis { grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+  .etapas { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 2cqw; }
+  .etapas :global(figure) { display: grid; grid-template: minmax(0, 1fr) / 24% minmax(0, 1fr); gap: 3cqw; border-top: 1px solid var(--piedra); padding-top: 1.6cqw; }
+  .etapas :global(figcaption) { order: -1; padding: 0; }
+  .etapas :global(figcaption strong), .progreso :global(figcaption strong) { display: block; }
+  .etapas :global(.ampliar) { height: 100%; }
+  .progreso { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 4fr) minmax(0, 7fr); }
+  .progreso :global(figure:last-child) { grid-area: 1 / 2 / 3 / 3; }
+  .cuatro :global(figure), .seis :global(figure), .par :global(figure), .dos :global(figure) { height: 100%; justify-content: center; }
+  /* Dos fotos: cada una a todo el alto, con la leyenda al lado y alternando */
+  .dos :global(figure:not(.dibujo)) { flex-direction: row; justify-content: flex-start; align-items: flex-end; gap: 3cqw; }
+  .dos :global(figure:not(.dibujo):nth-child(even)) { flex-direction: row-reverse; text-align: right; }
+  .dos :global(figure:not(.dibujo) .ampliar) { flex: 0 1 auto; height: 100%; max-width: 74%; }
+  .dos :global(figure:not(.dibujo) img) { width: auto; max-width: 100%; object-position: left bottom; }
+  .dos :global(figure:not(.dibujo) figcaption) { flex: 1 0 22%; padding: 0; }
+  .dos :global(figure:not(.dibujo) figcaption strong) { display: block; margin: 0; }
+  .collage :global(figure) { position: absolute; background: #fff; padding: 1.6cqw 1.6cqw 2.2cqw; box-shadow: 0 .4cqw 1.6cqw rgb(47 46 43 / .22); }
+  .collage :global(figure::before) { content: ''; position: absolute; top: -1.8cqw; left: 40%; width: 18cqw; height: 4cqw; background: rgb(207 142 110 / .55); transform: rotate(-3deg); z-index: 1; }
+  .collage :global(figure:first-child) { left: 7cqw; top: 26cqh; width: 53cqw; rotate: -2deg; }
+  .collage :global(figure:last-child) { right: 6cqw; bottom: 9cqh; width: 32cqw; rotate: 2.5deg; }
+  .collage :global(figcaption strong) { font-weight: 500; }
+
+  /* Hoja alta (celular): se aprovecha el alto */
+  @container (aspect-ratio < .85) {
+    .par { grid-template: repeat(2, minmax(0, 1fr)) / 1fr; }
+    .cuatro { grid-template: repeat(4, minmax(0, 1fr)) / 1fr; }
+    .cuatro :global(figure) { display: grid; grid-template: minmax(0, 1fr) / 56% 1fr; gap: 4cqw; align-items: center; }
+    .cuatro :global(.ampliar) { height: 100%; }
+    .cuatro :global(figcaption strong) { display: block; }
+  }
+  @container (aspect-ratio < .7) {
+    .collage :global(figure:first-child) { width: 68cqw; top: 20cqh; }
+    .collage :global(figure:last-child) { width: 40cqw; bottom: 6cqh; }
+  }
+
+  .imagen :global(figure), .imagen :global(.ampliar) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .imagen :global(img) { object-fit: cover; object-position: 30% center; }
+  .imagen :global(figcaption) { position: absolute; inset: auto 0 0; padding: 14cqw 7cqw 6cqw; color: #fff; font-size: max(16px, 3.6cqw); background: linear-gradient(transparent, rgb(20 14 10 / .82)); pointer-events: none; }
+  .contratapa { background: var(--terracota); color: var(--papel); }
+  .contratapa .cuerpo { justify-content: space-between; }
+  .sig { display: block; font-size: max(18px, 4cqw); font-weight: 600; margin-top: .6em; width: fit-content; }
+  .sombra { position: absolute; inset: 0; pointer-events: none; opacity: var(--sombra, 0); background: rgb(47 46 43); }
+</style>
