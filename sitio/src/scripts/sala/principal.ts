@@ -11,7 +11,7 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { alAnimar, animar, frena, paso as pasoAnimaciones, quieto, suave } from './animar';
 import { Camara, LUGAR, type Estacion } from './camara';
 import { Libro } from './libro3d';
-import { crearNotas, crearRotulos, enlaceEn } from './notas';
+import { crearCuadro, crearNotas, crearRotulos, enlaceEn } from './notas';
 import { plegar } from './panel';
 import { Paginas } from './texturas';
 import type { DatosCuaderno, Zona } from './tipos';
@@ -165,6 +165,7 @@ async function cargar() {
 
   notas = crearNotas();
   escena.add(notas, await crearRotulos());
+  await crearCuadro().then((o) => escena.add(o)).catch(() => null); // the room works without it
 
   const c = document.createElement('canvas');
   c.width = c.height = 128;
