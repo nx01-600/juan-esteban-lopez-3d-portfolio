@@ -14,7 +14,7 @@ An architect's studio you can walk through in the browser. Every project is a no
 ## How it works
 
 - **Baked light.** The room is modeled in Blender. Cycles bakes light and color into texture atlases, so the browser shows path-traced lighting at the cost of a plain texture.
-- **Paper that bends.** Each sheet is a curved surface that keeps its length as it turns, lags near the spine and twists from the corner you drag. The math has no Three.js dependency and is covered by tests.
+- **Paper that bends.** Each sheet is a curved surface that keeps its length as it turns, lags near the spine and twists from the corner you drag. The math has no Three.js dependency and is covered by tests. The non-3D reader bends its pages too: real HTML cut into strips along slanted folds, moved only with CSS transforms.
 - **Draws only when needed.** Nothing renders while nothing moves.
 - **Trimmed for the web.** Faces that no camera can see are removed. First load is about 6 MB on desktop and 3.5 MB on phones.
 - **Made for touch too.** One finger moves the view, two fingers zoom where you pinch, and a tap on a spine previews the project before opening it.

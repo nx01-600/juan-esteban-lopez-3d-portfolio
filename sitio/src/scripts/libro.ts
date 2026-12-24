@@ -15,6 +15,3 @@ export function paginaDeHash(hash: string, total: number): number {
   const n = m ? Number(m[1]) : 0;
   return n < total ? n : 0;
 }
-
-/** Progress of sheet h (0 = resting on the right, 1 = already turned). */
-export const giroDeHoja = (h: number, avance: number): number => Math.min(1, Math.max(0, avance - h));

@@ -35,7 +35,6 @@ const nombre = p.tipo === 'hoja' ? `${ETAPAS[p.etapa]}: ${p.titulo}` : { tapa: '
     </div>
   )}
   {p.tipo === 'ficha' || p.tipo === 'hoja' ? <span class="folio mono" aria-hidden="true">{i}</span> : null}
-  <span class="sombra" aria-hidden="true"></span>
 </section>
 <style>
   .pagina { --t: max(13px, 2.55cqw); --t-pie: max(12px, 2.3cqw); position: relative; container-type: size; background: var(--papel); }
@@ -97,5 +96,4 @@ const nombre = p.tipo === 'hoja' ? `${ETAPAS[p.etapa]}: ${p.titulo}` : { tapa: '
   .contratapa { background: var(--terracota); color: var(--papel); }
   .contratapa .cuerpo { justify-content: space-between; }
   .sig { display: block; font-size: max(18px, 4cqw); font-weight: 600; margin-top: .6em; width: fit-content; }
-  .sombra { position: absolute; inset: 0; pointer-events: none; opacity: var(--sombra, 0); background: rgb(47 46 43); }
 </style>

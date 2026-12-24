@@ -13,6 +13,9 @@ const SUBIDA = 0.022;
 /** How much the paper near the spine lags behind the edge held by the hand. */
 const ATRASO = 0.5;
 
+/** How much of the turn the paper has done at `u` (0 spine, 1 free edge) when the hand is at `t`: the edge goes first. */
+export const giroEn = (t: number, u: number): number => suave(limitar(t * (1 + ATRASO) - ATRASO * (1 - u)));
+
 export interface Reposo { der: number; izq: number }
 
 /**
@@ -29,7 +32,7 @@ export function perfil(t: number, reposo: Reposo, xy: Float32Array, n = COLUMNAS
     const s = (i - 0.5) * paso;
     const u = s / ANCHO;
     const caida = Math.exp(-s / SUBIDA) / SUBIDA;
-    const giro = suave(limitar(t * (1 + ATRASO) - ATRASO * (1 - u)));
+    const giro = giroEn(t, u);
     const der = Math.atan(reposo.der * caida);
     const izq = Math.PI - Math.atan(reposo.izq * caida);
     const angulo = der + (izq - der) * giro;
