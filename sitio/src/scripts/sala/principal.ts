@@ -128,8 +128,9 @@ async function cargar() {
   const lado = liviano ? 512 : 1024;
   escena.add(crearVidrio(lado, lado));
 
+  const MODELO = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12]; // number of each notebook in the model; 07 left the portfolio
   cuadernos.forEach((_, i) => {
-    const o = gltf.scene.getObjectByName(`cuaderno_${String(i + 1).padStart(2, '0')}`)!;
+    const o = gltf.scene.getObjectByName(`cuaderno_${String(MODELO[i]).padStart(2, '0')}`)!;
     const g = new Group() as unknown as Mesh; // several meshes, one per material
     g.position.copy(o.position);
     [...(o instanceof Mesh ? [o] : o.children)].forEach((h) => {
@@ -398,7 +399,7 @@ const vistas = [...document.querySelectorAll('.vistas img')];
 function rotular() {
   const enRepisa = cam.estacion === 'libreria';
   const c = enRepisa ? cuadernos[senalado] : libro?.datos;
-  const [t, d] = c ? [c.titulo, enRepisa ? `${c.detalle}. ${c.resumen}` : c.resumen] : ['Doce proyectos', tactil ? 'Toca un lomo para ver de qué trata.' : 'Acerca el mouse a un lomo para ver de qué trata y haz clic para llevarlo a la mesa.'];
+  const [t, d] = c ? [c.titulo, enRepisa ? `${c.detalle}. ${c.resumen}` : c.resumen] : ['Once proyectos', tactil ? 'Toca un lomo para ver de qué trata.' : 'Acerca el mouse a un lomo para ver de qué trata y haz clic para llevarlo a la mesa.'];
   vistas.forEach((v, i) => v.classList.toggle('activo', enRepisa && i === senalado));
   if (t === rotulado) return;
   rotulado = t;

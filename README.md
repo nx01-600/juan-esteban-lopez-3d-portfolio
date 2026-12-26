@@ -51,7 +51,7 @@ Site content and code identifiers are in Spanish; comments and docs are in Engli
 | Colors, type and buttons | Top of `sitio/src/styles/global.css` |
 | Camera shots | `sitio/src/scripts/sala/camara.ts` |
 
-The page count in `src/data/<slug>.ts` must match `public/cuadernos/<slug>/`. The order in `cuadernitos.ts` matches `cuaderno_01` to `cuaderno_12` in the Blender model.
+The page count in `src/data/<slug>.ts` must match `public/cuadernos/<slug>/`. The order in `cuadernitos.ts` matches `cuaderno_01` to `cuaderno_12` in the Blender model, without `cuaderno_07`, which left the portfolio (see `MODELO` in `principal.ts`).
 
 ### Update the papers on the 3D board
 

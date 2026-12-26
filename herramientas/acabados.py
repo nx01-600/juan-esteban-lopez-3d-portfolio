@@ -8,7 +8,7 @@ A = os.path.dirname(os.path.abspath(__file__))
 SAL, WEB, CUA = os.path.join(A, "acabados"), os.path.join(A, "..", "sitio", "public", "estante"), os.path.join(A, "..", "sitio", "public", "cuadernos")
 os.makedirs(WEB, exist_ok=True)
 R = np.random.default_rng(7)
-ORDEN = ["museo", "mirador", "eje-san-mateo", "vivienda-colectiva", "restaurante", "la-pradera", "ejercicio-colectivo", "uva",
+ORDEN = ["museo", "mirador", "eje-san-mateo", "vivienda-colectiva", "restaurante", "la-pradera", None, "uva",
          "vivienda-un-nivel", "vivienda-medianera", "casa-bogota", "edificio-residencial"]
 
 
@@ -82,6 +82,8 @@ if __name__ == "__main__":
     w = lomos.width // 12
     salida = Image.new("RGB", lomos.size)
     for i, s in enumerate(ORDEN):
+        if not s:  # cuaderno_07 left the portfolio; its column stays empty
+            continue
         l = png(bordes(con_tela(lomos.crop((i * w, 0, (i + 1) * w, lomos.height)), 4.2, .07), True))
         salida.paste(l, (i * w, 0))
         l.resize((162, 1440), Image.LANCZOS).save(os.path.join(WEB, f"{s}-lomo.webp"), quality=84, method=6)

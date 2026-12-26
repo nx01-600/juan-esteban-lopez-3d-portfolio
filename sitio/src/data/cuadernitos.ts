@@ -3,7 +3,6 @@ import { mirador } from './mirador';
 import { viviendaColectiva } from './vivienda-colectiva';
 import { laPradera } from './la-pradera';
 import { ejeSanMateo } from './eje-san-mateo';
-import { ejercicioColectivo } from './ejercicio-colectivo';
 import { viviendaUnNivel } from './vivienda-un-nivel';
 import { viviendaMedianera } from './vivienda-medianera';
 import { casaBogota } from './casa-bogota';
@@ -65,7 +64,6 @@ export const cuadernitos: Cuadernito[] = [
   viviendaColectiva,
   restaurante,
   laPradera,
-  ejercicioColectivo,
   uva,
   viviendaUnNivel,
   viviendaMedianera,

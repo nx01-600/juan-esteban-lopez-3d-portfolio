@@ -5,7 +5,7 @@ const { img, dib, foto } = de('museo');
 
 export const museo: Cuadernito = {
   slug: 'museo',
-  numero: '08',
+  numero: '07',
   categoria: 'universidad',
   titulo: 'Museo de Historia y Cultura',
   corto: 'Museo',

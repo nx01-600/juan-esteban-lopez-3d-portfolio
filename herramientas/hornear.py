@@ -101,7 +101,8 @@ for i, h in enumerate(TELAS):
 
 GRUESO, PASO = 0.027, 0.0278
 bpy.context.view_layer.update()
-UNIVERSIDAD, UNOAUNO = [D[f"cuaderno_{i:02d}"] for i in range(1, 9)], [D[f"cuaderno_{i:02d}"] for i in range(9, 13)]
+D.remove(D["cuaderno_07"])  # left the portfolio; the others keep their number
+UNIVERSIDAD, UNOAUNO = [D[f"cuaderno_{i:02d}"] for i in (1, 2, 3, 4, 5, 6, 8)], [D[f"cuaderno_{i:02d}"] for i in range(9, 13)]
 ventanas = []
 for grupo in (UNIVERSIDAD, UNOAUNO):
     fila = sorted(grupo, key=lambda o: -sum(p.y for p in caja(o)) / 2)
@@ -131,7 +132,8 @@ log("filler books removed", quitados)
 im = bpy.data.images.load(os.path.join(AQUI, "acabados", "lomos_tela.jpg"))
 m = bpy.data.materials["lomos_cuadernos"]
 next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").image = im
-for i, o in enumerate(UNIVERSIDAD + UNOAUNO):
+for o in UNIVERSIDAD + UNOAUNO:
+    i = int(o.name[-2:]) - 1  # its column in the spine sheet
     o.data = o.data.copy()
     me, w = o.data, o.matrix_world
     k = next(j for j, s in enumerate(o.material_slots) if s.material.name == "lomos_cuadernos")
